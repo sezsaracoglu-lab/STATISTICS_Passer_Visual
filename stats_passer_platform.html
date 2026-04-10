@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stats Passer — EUR Psychology</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e0c;
+    --bg2: #181610;
+    --bg3: #1e1c18;
+    --bg4: #252219;
+    --gold: #c9a96e;
+    --gold-dim: #8a6f3e;
+    --gold-glow: rgba(201,169,110,0.12);
+    --text: #e8e0d0;
+    --text-muted: #9a8f7a;
+    --green: #5a8a5a;
+    --red: #8a4a4a;
+    --green-bg: rgba(90,138,90,0.15);
+    --red-bg: rgba(138,74,74,0.15);
+    --border: rgba(201,169,110,0.18);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; display: flex; height: 100vh; overflow: hidden; }
+
+  /* ── SIDEBAR ── */
+  #sidebar {
+    width: 220px; min-width: 220px; background: var(--bg2); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; padding: 28px 0; z-index: 10;
+  }
+  .sidebar-brand {
+    padding: 0 24px 28px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+  .sidebar-brand .title { font-family: 'Cormorant Garamond', serif; font-size: 1.25rem; font-weight: 600; color: var(--gold); line-height: 1.2; }
+  .sidebar-brand .sub { font-size: 0.68rem; color: var(--text-muted); margin-top: 4px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 24px; cursor: pointer; transition: all 0.2s;
+    font-size: 0.82rem; font-weight: 500; color: var(--text-muted);
+    letter-spacing: 0.03em; border-left: 3px solid transparent;
+  }
+  .nav-item:hover { color: var(--text); background: var(--gold-glow); }
+  .nav-item.active { color: var(--gold); border-left-color: var(--gold); background: var(--gold-glow); }
+  .nav-icon { font-size: 1rem; }
+  .sidebar-chapters { padding: 20px 24px 8px; }
+  .sidebar-chapters h4 { font-size: 0.62rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 10px; }
+  .ch-badge {
+    display: inline-block; margin: 2px 3px; padding: 3px 9px;
+    border: 1px solid var(--border); border-radius: 20px;
+    font-size: 0.68rem; color: var(--text-muted); cursor: pointer; transition: all 0.2s;
+  }
+  .ch-badge:hover, .ch-badge.active { background: var(--gold-glow); border-color: var(--gold-dim); color: var(--gold); }
+
+  /* ── MAIN ── */
+  #main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .panel { display: none; flex: 1; overflow-y: auto; padding: 36px 40px; }
+  .panel.active { display: block; }
+
+  /* ── OVERVIEW ── */
+  .overview-header { margin-bottom: 32px; }
+  .overview-header h1 { font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; font-weight: 600; color: var(--gold); }
+  .overview-header p { color: var(--text-muted); font-size: 0.85rem; margin-top: 6px; }
+  .chapter-section { margin-bottom: 36px; }
+  .chapter-label { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; color: var(--gold-dim); margin-bottom: 14px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+  .lesson-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .lesson-card {
+    background: var(--bg3); border: 1px solid var(--border); border-radius: 10px;
+    padding: 18px 20px; cursor: pointer; transition: all 0.25s;
+  }
+  .lesson-card:hover { border-color: var(--gold-dim); background: var(--bg4); transform: translateY(-2px); }
+  .lesson-card .lc-num { font-size: 0.65rem; color: var(--gold-dim); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 6px; }
+  .lesson-card .lc-title { font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-weight: 600; color: var(--text); line-height: 1.3; }
+  .lesson-card .lc-tag { font-size: 0.68rem; color: var(--text-muted); margin-top: 8px; }
+
+  /* ── LESSONS ── */
+  .lessons-header { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+  .lessons-header h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-weight: 600; color: var(--gold); }
+  .lesson-nav-btn {
+    padding: 7px 16px; border: 1px solid var(--border); border-radius: 6px;
+    background: var(--bg3); color: var(--text-muted); cursor: pointer; font-size: 0.78rem;
+    transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+  }
+  .lesson-nav-btn:hover { border-color: var(--gold-dim); color: var(--gold); }
+  .lesson-nav-btn.primary { background: var(--gold-glow); border-color: var(--gold-dim); color: var(--gold); }
+  .lesson-container { background: var(--bg3); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+  .lesson-top { display: flex; align-items: stretch; min-height: 400px; }
+  .lesson-diagram { flex: 0 0 60%; border-right: 1px solid var(--border); padding: 24px; display: flex; align-items: center; justify-content: center; background: var(--bg2); }
+  .lesson-diagram svg { max-width: 100%; max-height: 420px; }
+  .lesson-content { flex: 1; padding: 28px 28px 24px; display: flex; flex-direction: column; }
+  .lesson-chapter { font-size: 0.65rem; color: var(--gold-dim); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px; }
+  .lesson-title { font-family: 'Cormorant Garamond', serif; font-size: 1.45rem; font-weight: 600; color: var(--gold); margin-bottom: 16px; line-height: 1.3; }
+  .lesson-bullets { list-style: none; flex: 1; }
+  .lesson-bullets li { display: flex; gap: 10px; margin-bottom: 11px; font-size: 0.82rem; line-height: 1.55; color: var(--text); }
+  .lesson-bullets li::before { content: '◆'; color: var(--gold-dim); font-size: 0.55rem; margin-top: 5px; flex-shrink: 0; }
+  .lesson-hook { margin-top: auto; padding-top: 18px; border-top: 1px solid var(--border); }
+  .lesson-hook .hook-label { font-size: 0.62rem; color: var(--gold-dim); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 5px; }
+  .lesson-hook .hook-text { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 0.95rem; color: var(--gold); }
+  .lesson-footer { display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; border-top: 1px solid var(--border); }
+  .lesson-progress { font-size: 0.72rem; color: var(--text-muted); }
+  .progress-dots { display: flex; gap: 5px; }
+  .progress-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--bg4); border: 1px solid var(--border); transition: all 0.2s; }
+  .progress-dot.active { background: var(--gold); border-color: var(--gold); }
+  .progress-dot.done { background: var(--gold-dim); border-color: var(--gold-dim); }
+
+  /* ── FLASHCARDS ── */
+  .fc-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+  .fc-header h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; color: var(--gold); }
+  .fc-controls { display: flex; gap: 10px; align-items: center; }
+  .fc-filter { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+  .fc-filter-btn {
+    padding: 5px 14px; border: 1px solid var(--border); border-radius: 20px;
+    background: transparent; color: var(--text-muted); cursor: pointer; font-size: 0.75rem;
+    font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+  }
+  .fc-filter-btn:hover, .fc-filter-btn.active { background: var(--gold-glow); border-color: var(--gold-dim); color: var(--gold); }
+  .fc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .fc-card {
+    height: 180px; perspective: 1000px; cursor: pointer;
+  }
+  .fc-inner {
+    position: relative; width: 100%; height: 100%;
+    transform-style: preserve-3d; transition: transform 0.5s cubic-bezier(.4,0,.2,1);
+  }
+  .fc-card.flipped .fc-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute; width: 100%; height: 100%;
+    backface-visibility: hidden; border-radius: 12px;
+    border: 1px solid var(--border); padding: 20px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .fc-front { background: var(--bg3); }
+  .fc-back { background: var(--bg4); transform: rotateY(180deg); border-color: var(--gold-dim); }
+  .fc-chapter { font-size: 0.62rem; color: var(--gold-dim); text-transform: uppercase; letter-spacing: 0.1em; }
+  .fc-q { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 600; color: var(--text); flex: 1; display: flex; align-items: center; line-height: 1.4; }
+  .fc-a { font-size: 0.8rem; color: var(--text); line-height: 1.55; flex: 1; overflow-y: auto; }
+  .fc-flip-hint { font-size: 0.65rem; color: var(--text-muted); text-align: right; }
+  .fc-stats { font-size: 0.72rem; color: var(--text-muted); }
+
+  /* ── MCQ ── */
+  .mcq-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+  .mcq-header h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; color: var(--gold); }
+  .mcq-progress-bar { height: 4px; background: var(--bg4); border-radius: 2px; margin-bottom: 28px; }
+  .mcq-progress-fill { height: 100%; background: var(--gold); border-radius: 2px; transition: width 0.4s; }
+  .mcq-question {
+    background: var(--bg3); border: 1px solid var(--border); border-radius: 14px;
+    padding: 28px 30px; margin-bottom: 16px;
+  }
+  .mcq-q-num { font-size: 0.65rem; color: var(--gold-dim); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 10px; }
+  .mcq-q-text { font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; font-weight: 600; color: var(--text); margin-bottom: 20px; line-height: 1.5; }
+  .mcq-options { display: flex; flex-direction: column; gap: 10px; }
+  .mcq-option {
+    padding: 13px 18px; border: 1px solid var(--border); border-radius: 8px;
+    cursor: pointer; transition: all 0.2s; font-size: 0.82rem; color: var(--text);
+    background: var(--bg2); display: flex; gap: 12px; align-items: flex-start;
+  }
+  .mcq-option:hover:not(.disabled) { border-color: var(--gold-dim); background: var(--gold-glow); }
+  .mcq-option.correct { background: var(--green-bg); border-color: var(--green); color: var(--text); }
+  .mcq-option.wrong { background: var(--red-bg); border-color: var(--red); color: var(--text); }
+  .mcq-option.disabled { cursor: default; }
+  .opt-letter { font-weight: 600; color: var(--gold-dim); flex-shrink: 0; }
+  .mcq-explanation {
+    background: rgba(201,169,110,0.07); border: 1px solid var(--gold-dim);
+    border-radius: 8px; padding: 14px 18px; margin-top: 14px;
+    font-size: 0.8rem; color: var(--text-muted); line-height: 1.6;
+    display: none;
+  }
+  .mcq-explanation.show { display: block; }
+  .mcq-explanation strong { color: var(--gold); }
+  .mcq-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+  .btn-gold {
+    padding: 9px 20px; background: var(--gold-glow); border: 1px solid var(--gold-dim);
+    border-radius: 7px; color: var(--gold); cursor: pointer; font-size: 0.8rem; font-weight: 500;
+    font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+  }
+  .btn-gold:hover { background: rgba(201,169,110,0.22); }
+  .mcq-score {
+    text-align: center; padding: 40px; background: var(--bg3); border: 1px solid var(--border); border-radius: 14px;
+    display: none;
+  }
+  .mcq-score.show { display: block; }
+  .score-val { font-family: 'Cormorant Garamond', serif; font-size: 3.5rem; color: var(--gold); }
+  .score-label { color: var(--text-muted); font-size: 0.85rem; margin-top: 6px; }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg2); }
+  ::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--gold-dim); }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="sidebar-brand">
+    <div class="title">Stats Passer</div>
+    <div class="sub">EUR · Intl. Psychology</div>
+  </div>
+  <div class="nav-item active" onclick="showPanel('overview')"><span class="nav-icon">◈</span> Overview</div>
+  <div class="nav-item" onclick="showPanel('lessons')"><span class="nav-icon">◉</span> Lessons</div>
+  <div class="nav-item" onclick="showPanel('flashcards')"><span class="nav-icon">◇</span> Flashcards</div>
+  <div class="nav-item" onclick="showPanel('mcq')"><span class="nav-icon">◎</span> MCQ</div>
+  <div class="sidebar-chapters">
+    <h4>Chapters</h4>
+    <span class="ch-badge active" onclick="filterChapter('all')">All</span>
+    <span class="ch-badge" onclick="filterChapter('ch1')">Ch 1</span>
+    <span class="ch-badge" onclick="filterChapter('ch4')">Ch 4</span>
+    <span class="ch-badge" onclick="filterChapter('ch5')">Ch 5</span>
+    <span class="ch-badge" onclick="filterChapter('ch8')">Ch 8</span>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div id="main">
+
+  <!-- OVERVIEW -->
+  <div id="panel-overview" class="panel active">
+    <div class="overview-header">
+      <h1>Stats Passer Chapters</h1>
+      <p>Passer — Research Methods & Statistics I · EUR International Psychology 2024–2025</p>
+    </div>
+
+    <div class="chapter-section">
+      <div class="chapter-label">Chapter 1 — Science & Research Methods</div>
+      <div class="lesson-grid">
+        <div class="lesson-card" onclick="goLesson(0)"><div class="lc-num">Ch 1 · Lesson 1</div><div class="lc-title">Four Methods of Forming Beliefs</div><div class="lc-tag">Tenacity · Authority · Reason · Science</div></div>
+        <div class="lesson-card" onclick="goLesson(1)"><div class="lc-num">Ch 1 · Lesson 2</div><div class="lc-title">Goals of Science & Causal Inference</div><div class="lc-tag">Describe · Predict · Explain · Control</div></div>
+        <div class="lesson-card" onclick="goLesson(2)"><div class="lc-num">Ch 1 · Lesson 3</div><div class="lc-title">Characteristics of Science</div><div class="lc-tag">Empiricism · Falsifiability · Self-correction</div></div>
+      </div>
+    </div>
+
+    <div class="chapter-section">
+      <div class="chapter-label">Chapter 4 — Variables & Measurement</div>
+      <div class="lesson-grid">
+        <div class="lesson-card" onclick="goLesson(3)"><div class="lc-num">Ch 4 · Lesson 4</div><div class="lc-title">Variable Types</div><div class="lc-tag">Categorical · Quantitative · Discrete · Continuous</div></div>
+        <div class="lesson-card" onclick="goLesson(4)"><div class="lc-num">Ch 4 · Lesson 5</div><div class="lc-title">IV, DV, Mediator & Moderator</div><div class="lc-tag">Causal chain · Moderating effect</div></div>
+        <div class="lesson-card" onclick="goLesson(5)"><div class="lc-num">Ch 4 · Lesson 6</div><div class="lc-title">Scales of Measurement</div><div class="lc-tag">Nominal · Ordinal · Interval · Ratio</div></div>
+        <div class="lesson-card" onclick="goLesson(6)"><div class="lc-num">Ch 4 · Lesson 7</div><div class="lc-title">Reliability & Validity</div><div class="lc-tag">Accuracy · Test-retest · Construct validity</div></div>
+      </div>
+    </div>
+
+    <div class="chapter-section">
+      <div class="chapter-label">Chapter 5 — Correlation & Causation</div>
+      <div class="lesson-grid">
+        <div class="lesson-card" onclick="goLesson(7)"><div class="lc-num">Ch 5 · Lesson 8</div><div class="lc-title">Pearson's r & Scatterplots</div><div class="lc-tag">Correlation strength · r² · Cohen guidelines</div></div>
+        <div class="lesson-card" onclick="goLesson(8)"><div class="lc-num">Ch 5 · Lesson 9</div><div class="lc-title">Causal Ambiguity Problems</div><div class="lc-tag">Bidirectionality · Third-variable · Spurious</div></div>
+        <div class="lesson-card" onclick="goLesson(9)"><div class="lc-num">Ch 5 · Lesson 10</div><div class="lc-title">Research Designs for Causation</div><div class="lc-tag">Cross-sectional · Longitudinal · Cross-lagged</div></div>
+      </div>
+    </div>
+
+    <div class="chapter-section">
+      <div class="chapter-label">Chapter 8 — Experimental Design</div>
+      <div class="lesson-grid">
+        <div class="lesson-card" onclick="goLesson(10)"><div class="lc-num">Ch 8 · Lesson 11</div><div class="lc-title">Between-Subjects Designs</div><div class="lc-tag">Independent · Block · Matched · Natural groups</div></div>
+        <div class="lesson-card" onclick="goLesson(11)"><div class="lc-num">Ch 8 · Lesson 12</div><div class="lc-title">Within-Subjects Designs</div><div class="lc-tag">Order effects · Counterbalancing methods</div></div>
+        <div class="lesson-card" onclick="goLesson(12)"><div class="lc-num">Ch 8 · Lesson 13</div><div class="lc-title">Statistical Analysis of Experiments</div><div class="lc-tag">t-test · ANOVA · Post-hoc tests</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LESSONS -->
+  <div id="panel-lessons" class="panel">
+    <div class="lessons-header">
+      <button class="lesson-nav-btn" onclick="prevLesson()">← Prev</button>
+      <h2 id="lesson-title-header">Lesson 1</h2>
+      <button class="lesson-nav-btn primary" onclick="nextLesson()">Next →</button>
+    </div>
+
+    <div class="lesson-container">
+      <div class="lesson-top">
+        <div class="lesson-diagram" id="lesson-diagram"></div>
+        <div class="lesson-content">
+          <div class="lesson-chapter" id="lesson-chapter"></div>
+          <div class="lesson-title" id="lesson-title"></div>
+          <ul class="lesson-bullets" id="lesson-bullets"></ul>
+          <div class="lesson-hook">
+            <div class="hook-label">Memory Hook</div>
+            <div class="hook-text" id="lesson-hook"></div>
+          </div>
+        </div>
+      </div>
+      <div class="lesson-footer">
+        <span class="lesson-progress" id="lesson-progress-text"></span>
+        <div class="progress-dots" id="progress-dots"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLASHCARDS -->
+  <div id="panel-flashcards" class="panel">
+    <div class="fc-header">
+      <h2>Flashcards</h2>
+      <div class="fc-controls">
+        <button class="btn-gold" onclick="shuffleCards()">⇄ Shuffle</button>
+        <button class="btn-gold" onclick="resetCards()">↺ Reset</button>
+      </div>
+    </div>
+    <div class="fc-filter" id="fc-filter">
+      <button class="fc-filter-btn active" onclick="filterFC('all', this)">All Chapters</button>
+      <button class="fc-filter-btn" onclick="filterFC('Ch 1', this)">Chapter 1</button>
+      <button class="fc-filter-btn" onclick="filterFC('Ch 4', this)">Chapter 4</button>
+      <button class="fc-filter-btn" onclick="filterFC('Ch 5', this)">Chapter 5</button>
+      <button class="fc-filter-btn" onclick="filterFC('Ch 8', this)">Chapter 8</button>
+    </div>
+    <div class="fc-grid" id="fc-grid"></div>
+  </div>
+
+  <!-- MCQ -->
+  <div id="panel-mcq" class="panel">
+    <div class="mcq-header">
+      <h2>Exam-Style Questions</h2>
+      <button class="btn-gold" onclick="resetMCQ()">↺ Restart</button>
+    </div>
+    <div class="mcq-progress-bar"><div class="mcq-progress-fill" id="mcq-fill"></div></div>
+    <div id="mcq-container"></div>
+    <div class="mcq-score" id="mcq-score">
+      <div class="score-val" id="score-val"></div>
+      <div class="score-label">Correct answers — <span id="score-pct"></span></div>
+      <br>
+      <button class="btn-gold" onclick="resetMCQ()" style="margin-top:16px">↺ Try Again</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════════════════
+
+const lessons = [
+// 0 — Four Methods
+{
+  chapter: 'Chapter 1 — Science & Research Methods',
+  title: 'Four Methods of Forming Beliefs',
+  bullets: [
+    'Tenacity: believing something because we always have — ignores contrary evidence.',
+    'Authority: relying on experts — but experts may disagree or be wrong, and we may misattribute expertise.',
+    'Reason: using logic from premises — limited because conclusions depend on the premises we start with.',
+    'Science: systematically gathering empirical evidence — most reliable method, but confirmation bias is a risk.'
+  ],
+  hook: '"TARS" — Tenacity, Authority, Reason, Science. Science wins because it checks itself.',
+  svg: `<svg viewBox="0 0 520 360" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, sans-serif">
+    <defs>
+      <filter id="glow"><feGaussianBlur stdDeviation="2.5" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    <!-- Center circle -->
+    <circle cx="260" cy="180" r="48" fill="rgba(201,169,110,0.12)" stroke="#c9a96e" stroke-width="1.5" filter="url(#glow)"/>
+    <text x="260" y="175" text-anchor="middle" fill="#c9a96e" font-size="11" font-weight="600">FORMING</text>
+    <text x="260" y="191" text-anchor="middle" fill="#c9a96e" font-size="11" font-weight="600">BELIEFS</text>
+    <!-- Lines -->
+    <line x1="215" y1="155" x2="140" y2="95" stroke="#8a6f3e" stroke-width="1.2" stroke-dasharray="4,3"/>
+    <line x1="305" y1="155" x2="380" y2="95" stroke="#8a6f3e" stroke-width="1.2" stroke-dasharray="4,3"/>
+    <line x1="215" y1="205" x2="140" y2="265" stroke="#8a6f3e" stroke-width="1.2" stroke-dasharray="4,3"/>
+    <line x1="305" y1="205" x2="380" y2="265" stroke="#8a6f3e" stroke-width="1.2" stroke-dasharray="4,3"/>
+    <!-- Tenacity -->
+    <rect x="45" y="52" width="145" height="86" rx="10" fill="#181610" stroke="#8a6f3e" stroke-width="1.2"/>
+    <text x="117" y="75" text-anchor="middle" fill="#c9a96e" font-size="13" font-weight="600">Tenacity</text>
+    <text x="117" y="92" text-anchor="middle" fill="#9a8f7a" font-size="9.5">"We've always done it"</text>
+    <text x="117" y="108" text-anchor="middle" fill="#e8e0d0" font-size="9">✗ Blocks contrary evidence</text>
+    <text x="117" y="123" text-anchor="middle" fill="#e8e0d0" font-size="9">✗ Lowest accuracy</text>
+    <!-- Authority -->
+    <rect x="330" y="52" width="145" height="86" rx="10" fill="#181610" stroke="#8a6f3e" stroke-width="1.2"/>
+    <text x="402" y="75" text-anchor="middle" fill="#c9a96e" font-size="13" font-weight="600">Authority</text>
+    <text x="402" y="92" text-anchor="middle" fill="#9a8f7a" font-size="9.5">"The expert said so"</text>
+    <text x="402" y="108" text-anchor="middle" fill="#e8e0d0" font-size="9">✗ Experts disagree</text>
+    <text x="402" y="123" text-anchor="middle" fill="#e8e0d0" font-size="9">✗ Misplaced credibility</text>
+    <!-- Reason -->
+    <rect x="45" y="222" width="145" height="86" rx="10" fill="#181610" stroke="#8a6f3e" stroke-width="1.2"/>
+    <text x="117" y="245" text-anchor="middle" fill="#c9a96e" font-size="13" font-weight="600">Reason</text>
+    <text x="117" y="262" text-anchor="middle" fill="#9a8f7a" font-size="9.5">"Logically it must be…"</text>
+    <text x="117" y="278" text-anchor="middle" fill="#e8e0d0" font-size="9">✗ Premise-dependent</text>
+    <text x="117" y="293" text-anchor="middle" fill="#e8e0d0" font-size="9">✓ Useful with evidence</text>
+    <!-- Science -->
+    <rect x="330" y="222" width="145" height="86" rx="10" fill="rgba(201,169,110,0.08)" stroke="#c9a96e" stroke-width="1.8"/>
+    <text x="402" y="245" text-anchor="middle" fill="#c9a96e" font-size="13" font-weight="600">Science ★</text>
+    <text x="402" y="262" text-anchor="middle" fill="#9a8f7a" font-size="9.5">"Test it systematically"</text>
+    <text x="402" y="278" text-anchor="middle" fill="#e8e0d0" font-size="9">✓ Empirical evidence</text>
+    <text x="402" y="293" text-anchor="middle" fill="#e8e0d0" font-size="9">✓ Self-correcting</text>
+    <!-- Star badge -->
+    <text x="475" y="230" fill="#c9a96e" font-size="14">★</text>
+  </svg>`
+},
+
+// 1 — Goals of Science
+{
+  chapter: 'Chapter 1 — Science & Research Methods',
+  title: 'Goals of Science & Causal Inference',
+  bullets: [
+    'Four goals: Describe → Predict → Explain (with hypotheses & theories) → Control.',
+    'Hypothesis: tentative, testable proposition about variables. Theory: broader, formal, consistent with evidence.',
+    'Causal inference requires 3 conditions: (1) Covariation — X & Y change together; (2) Temporal order — X before Y; (3) No plausible alternatives.',
+    'Confirmation bias: tendency to seek evidence that supports our existing views — major threat to objectivity.',
+    'Basic research examines fundamental phenomena; Applied research targets real-world problems. Both inform each other.'
+  ],
+  hook: '"CTA" = Covariation → Temporal order → Absence of alternatives. Miss one, no causation.',
+  svg: `<svg viewBox="0 0 520 360" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, sans-serif">
+    <!-- Goals funnel / staircase -->
+    <text x="260" y="28" text-anchor="middle" fill="#c9a96e" font-size="13" font-weight="600" font-family="Cormorant Garamond, serif">Four Goals of Science</text>
+    <!-- Step 1 -->
+    <rect x="30" y="44" width="200" height="54" rx="8" fill="#252219" stroke="#8a6f3e" stroke-width="1.2"/>
+    <text x="130" y="68" text-anchor="middle" fill="#c9a96e" font-size="13" font-weight="600">1. Describe</text>
+    <text x="130" y="86" text-anchor="middle" fill="#9a8f7a" font-size="9.5">Observe & record phenomena accurately</text>
+    <!-- Step 2 -->
+    <rect x="30" y="112" width="200" height="54" rx="8" fill="#252219" stroke="#8a6f3e" stroke-width="1.2"/>
+    <text x="130" y="136" text-anchor="middle" fill="#c9a96e" font-size="13" font-weight="600">2. Predict</text>
+    <text x="130" y="154" text-anchor="middle" fill="#9a8f7a" font-size="9.5">Hypothesis & theory testing; applied forecast</text>
+    <!-- Step 3 -->
+    <rect x="30" y="180" width="200" height="54" rx="8" fill="#252219" stroke="#8a6f3e" stroke-width="1.2"/>
+    <text x="130" y="204" text-anchor="middle" fill="#c9a96e" font-size="13" font-weight="600">3. Explain</text>
+    <text x="130" y="222" text-anchor="middle" fill="#9a8f7a" font-size="9.5">Hypotheses → Theories (consistent with evidence)</text>
+    <!-- Step 4 -->
+    <rect x="30" y="248" width="200" height="54" rx="8" fill="rgba(201,169,110,0.1)" stroke="#c9a96e" stroke-width="1.5"/>
+    <text x="130" y="272" text-anchor="middle" fill="#c9a96e" font-size="13" font-weight="600">4. Control</text>
+    <text x="130" y="290" text-anchor="middle" fill="#9a8f7a" font-size="9.5">Manipulate variables; apply knowledge</text>
+    <!-- Arrows between steps -->
+    <text x="230" y="78" fill="#8a6f3e" font-size="18">↓</text>
+    <text x="230" y="148" fill="#8a6f3e" font-size="18">↓</text>
+    <text x="230" y="218" fill="#8a6f3e" font-size="18">↓</text>
+
+    <!-- Causal inference panel -->
+    <rect x="280" y="44" width="220" height="180" rx="10" fill="#181610" stroke="#c9a96e" stroke-width="1.2"/>
+    <text x="390" y="66" text-anchor="middle" fill="#c9a96e" font-size="12" font-weight="600">Causal Inference Criteria</text>
+    <line x1="295" y1="73" x2="485" y2="73" stroke="#8a6f3e" stroke-width="0.8"/>
+    <!-- C1 -->
+    <circle cx="302" cy="98" r="12" fill="#252219" stroke="#c9a96e" stroke-width="1"/>
+    <text x="302" y="103" text-anchor="middle" fill="#c9a96e" font-size="10" font-weight="600">1</text>
+    <text x="320" y="94" fill="#e8e0d0" font-size="10" font-weight="600">Covariation</text>
+    <text x="320" y="108" fill="#9a8f7a" font-size="9">X changes → Y changes</text>
+    <!-- C2 -->
+    <circle cx="302" cy="140" r="12" fill="#252219" stroke="#c9a96e" stroke-width="1"/>
+    <text x="302" y="145" text-anchor="middle" fill="#c9a96e" font-size="10" font-weight="600">2</text>
+    <text x="320" y="136" fill="#e8e0d0" font-size="10" font-weight="600">Temporal Order</text>
+    <text x="320" y="150" fill="#9a8f7a" font-size="9">X must occur BEFORE Y</text>
+    <!-- C3 -->
+    <circle cx="302" cy="182" r="12" fill="#252219" stroke="#c9a96e" stroke-width="1"/>
+    <text x="302" y="187" text-anchor="middle" fill="#c9a96e" font-size="10" font-weight="600">3</text>
+    <text x="320" y="178" fill="#e8e0d0" font-size="10" font-weight="600">No Alternatives</text>
+    <text x="320" y="192" fill="#9a8f7a" font-size="9">Rule out all confounds</text>
+
+    <!-- Confirmation bias warning -->
+    <rect x="280" y="240" width="220" height="62" rx="8" fill="rgba(138,74,74,0.15)" stroke="#8a4a4a" stroke-width="1"/>
+    <text x="390" y="260" text-anchor="middle" fill="#c9a96e" font-size="11" font-weight="600">⚠ Confirmation Bias</text>
+    <text x="390" y="276" text-anchor="middle" fill="#9a8f7a" font-size="9">Selectively gathering info that supports</text>
+    <text x="390" y="289" text-anchor="middle" fill="#9a8f7a" font-size="9">your existing view → reduces accuracy</text>
+  </svg>`
+},
+
+// 2 — Characteristics of Science
+{
+  chapter: 'Chapter 1 — Science & Research Methods',
+  title: 'Characteristics of Science & Empiricism',
+  bullets: [
+    'Systematic empiricism = the cornerstone of science. Multiple trials + analysis + replication (vs. single observation).',
+    'Falsifiability: a claim must be capable of being proven false. If you can\'t disprove it, it isn\'t science.',
+    'Science is self-correcting: current knowledge will be revised by future discoveries.',
+    'Skepticism ≠ cynicism. Skepticism: "Show me evidence." Cynicism: dismisses outright without openness.',
+    'Anecdotal evidence is unsystematic, unrepresentative, and misleading — always apply skepticism.'
+  ],
+  hook: '"SAFE" — Systematic, Accurate, Falsifiable, Evidence-based. That\'s science.',
+  svg: `<svg viewBox="0 0 520 360" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, sans-serif">
+    <!-- Empiricism vs Systematic Empiricism -->
+    <text x="260" y="26" text-anchor="middle" fill="#c9a96e" font-size="13" font-weight="600" font-family="Cormorant Garamond, serif">Empiricism vs Systematic Empiricism</text>
+    <!-- Left: Empiricism -->
+    <rect x="20" y="38" width="195" height="100" rx="10" fill="#252219" stroke="#8a6f3e" stroke-width="1.2"/>
+    <text x="117" y="60" text-anchor="middle" fill="#9a8f7a" font-size="12" font-weight="600">Empiricism</text>
+    <text x="117" y="78" text-anchor="middle" fill="#e8e0d0" font-size="9.5">Observe a few cases</text>
+    <text x="117" y="93" text-anchor="middle" fill="#e8e0d0" font-size="9.5">→ draw a conclusion</text>
+    <text x="117" y="112" text-anchor="middle" fill="#9a8f7a" font-size="9">Single trial · Unsystematic</text>
+    <text x="117" y="127" text-anchor="middle" fill="#8a4a4a" font-size="9">✗ Biased · Not reproducible</text>
+    <!-- Right: Systematic Empiricism -->
+    <rect x="305" y="38" width="195" height="100" rx="10" fill="rgba(201,169,110,0.08)" stroke="#c9a96e" stroke-width="1.5"/>
+    <text x="402" y="60" text-anchor="middle" fill="#c9a96e" font-size="12" font-weight="600">Systematic Empiricism</text>
+    <text x="402" y="78" text-anchor="middle" fill="#e8e0d0" font-size="9.5">Many trials · Controlled conditions</text>
+    <text x="402" y="93" text-anchor="middle" fill="#e8e0d0" font-size="9.5">Analyze results · Replicate</text>
+    <text x="402" y="112" text-anchor="middle" fill="#9a8f7a" font-size="9">Foundation of science</text>
+    <text x="402" y="127" text-anchor="middle" fill="#5a8a5a" font-size="9">✓ Reliable · Reproducible</text>
+    <!-- Arrow -->
+    <text x="247" y="96" fill="#c9a96e" font-size="22">→</text>
+
+    <!-- Characteristics strip -->
+    <text x="260" y="164" text-anchor="middle" fill="#9a8f7a" font-size="10" font-weight="600" text-transform="uppercase">KEY CHARACTERISTICS OF SCIENCE</text>
+    <line x1="20" y1="172" x2="500" y2="172" stroke="#8a6f3e" stroke-width="0.8"/>
+    <!-- 5 badges -->
+    <rect x="20" y="180" width="92" height="54" rx="7" fill="#181610" stroke="#8a6f3e" stroke-width="1"/>
+    <text x="66" y="202" text-anchor="middle" fill="#c9a96e" font-size="11">Testable</text>
+    <text x="66" y="218" text-anchor="middle" fill="#9a8f7a" font-size="8.5">Empirical</text>
+    <text x="66" y="229" text-anchor="middle" fill="#9a8f7a" font-size="8.5">questions</text>
+
+    <rect x="122" y="180" width="92" height="54" rx="7" fill="#181610" stroke="#8a6f3e" stroke-width="1"/>
+    <text x="168" y="202" text-anchor="middle" fill="#c9a96e" font-size="11">Falsifiable</text>
+    <text x="168" y="218" text-anchor="middle" fill="#9a8f7a" font-size="8.5">Can be</text>
+    <text x="168" y="229" text-anchor="middle" fill="#9a8f7a" font-size="8.5">disproved</text>
+
+    <rect x="224" y="180" width="92" height="54" rx="7" fill="#181610" stroke="#8a6f3e" stroke-width="1"/>
+    <text x="270" y="202" text-anchor="middle" fill="#c9a96e" font-size="11">Tentative</text>
+    <text x="270" y="218" text-anchor="middle" fill="#9a8f7a" font-size="8.5">Knowledge</text>
+    <text x="270" y="229" text-anchor="middle" fill="#9a8f7a" font-size="8.5">not absolute</text>
+
+    <rect x="326" y="180" width="92" height="54" rx="7" fill="#181610" stroke="#8a6f3e" stroke-width="1"/>
+    <text x="372" y="202" text-anchor="middle" fill="#c9a96e" font-size="11">Self-correct</text>
+    <text x="372" y="218" text-anchor="middle" fill="#9a8f7a" font-size="8.5">Future data</text>
+    <text x="372" y="229" text-anchor="middle" fill="#9a8f7a" font-size="8.5">revises past</text>
+
+    <rect x="428" y="180" width="92" height="54" rx="7" fill="#181610" stroke="#8a6f3e" stroke-width="1"/>
+    <text x="474" y="202" text-anchor="middle" fill="#c9a96e" font-size="11">Public</text>
+    <text x="474" y="218" text-anchor="middle" fill="#9a8f7a" font-size="8.5">Peer-review</text>
+    <text x="474" y="229" text-anchor="middle" fill="#9a8f7a" font-size="8.5">replication</text>
+
+    <!-- Skepticism vs Cynicism -->
+    <rect x="20" y="250" width="220" height="90" rx="10" fill="#181610" stroke="#5a8a5a" stroke-width="1.2"/>
+    <text x="130" y="271" text-anchor="middle" fill="#5a8a5a" font-size="12" font-weight="600">Skepticism ✓</text>
+    <text x="130" y="288" text-anchor="middle" fill="#e8e0d0" font-size="9.5">Open-minded · "Show me your evidence"</text>
+    <text x="130" y="303" text-anchor="middle" fill="#9a8f7a" font-size="9">Willing to accept claims with good evidence</text>
+    <text x="130" y="318" text-anchor="middle" fill="#9a8f7a" font-size="9">→ Related to critical thinking</text>
+
+    <rect x="280" y="250" width="220" height="90" rx="10" fill="#181610" stroke="#8a4a4a" stroke-width="1.2"/>
+    <text x="390" y="271" text-anchor="middle" fill="#8a4a4a" font-size="12" font-weight="600">Cynicism ✗</text>
+    <text x="390" y="288" text-anchor="middle" fill="#e8e0d0" font-size="9.5">Dismisses claims without evidence</text>
+    <text x="390" y="303" text-anchor="middle" fill="#9a8f7a" font-size="9">Closed-minded · Rejects regardless</text>
+    <text x="390" y="318" text-anchor="middle" fill="#9a8f7a" font-size="9">Not the scientific outlook</text>
+  </svg>`
+},
+
+// 3 — Variable Types
+{
+  chapter: 'Chapter 4 — Variables & Measurement',
+  title: 'Variable Types: Classification Tree',
+  bullets: [
+    'Categorical (qualitative): properties classified by type/kind — names or labels used, e.g. gender, diagnosis.',
+    'Quantitative: numeric, represent differences in amount — can be analyzed mathematically.',
+    'Discrete: no intermediate values between adjacent points (e.g., number of children: 0, 1, 2…).',
+    'Continuous: intermediate values are always possible between any two points (e.g., reaction time, weight).',
+    'Hypothetical constructs: unobservable internal states inferred from behaviour — e.g., motivation, depression.'
+  ],
+  hook: '"Can you count it exactly? → Discrete. Can it be infinitely precise? → Continuous."',
+  svg: `<svg viewBox="0 0 520 360" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, sans-serif">
+    <!-- Root -->
+    <rect x="190" y="20" width="140" height="44" rx="10" fill="rgba(201,169,110,0.12)" stroke="#c9a96e" stroke-width="1.5"/>
+    <text x="260" y="40" text-anchor="middle" fill="#c9a96e" font-size="12" font-weight="600">VARIABLE</text>
+    <text x="260" y="56" text-anchor="middle" fill="#9a8f7a" font-size="9">Any factor with 2+ values</text>
+    <!-- Lines down -->
+    <line x1="210" y1="64" x2="130" y2="108" stroke="#8a6f3e" stroke-width="1.5"/>
+    <line x1="310" y1="64" x2="390" y2="108" stroke="#8a6f3e" stroke-width="1.5"/>
+    <!-- Categorical -->
+    <rect x="50" y="108" width="160" height="56" rx="10" fill="#252219" stroke="#8a6f3e" stroke-width="1.2"/>
+    <text x="130" y="130" text-anchor="middle" fill="#c9a96e" font-size="12" font-weight="600">Categorical</text>
+    <text x="130" y="146" text-anchor="middle" fill="#9a8f7a" font-size="9.5">Names/labels · types/kinds</text>
+    <text x="130" y="158" text-anchor="middle" fill="#e8e0d0" font-size="9">e.g. gender, country, diagnosis</text>
+    <!-- Quantitative -->
+    <rect x="310" y="108" width="160" height="56" rx="10" fill="#252219" stroke="#8a6f3e" stroke-width="1.2"/>
+    <text x="390" y="130" text-anchor="middle" fill="#c9a96e" font-size="12" font-weight="600">Quantitative</text>
+    <text x="390" y="146" text-anchor="middle" fill="#9a8f7a" font-size="9.5">Numbers · differences in amount</text>
+    <text x="390" y="158" text-anchor="middle" fill="#e8e0d0" font-size="9">e.g. score, height, time</text>
+    <!-- Lines down from quantitative -->
+    <line x1="360" y1="164" x2="295" y2="218" stroke="#8a6f3e" stroke-width="1.2"/>
+    <line x1="420" y1="164" x2="455" y2="218" stroke="#8a6f3e" stroke-width="1.2"/>
+    <!-- Discrete -->
+    <rect x="215" y="218" width="150" height="60" rx="10" fill="#181610" stroke="#8a6f3e" stroke-width="1.2"/>
+    <text x="290" y="239" text-anchor="middle" fill="#c9a96e" font-size="12" font-weight="600">Discrete</text>
+    <text x="290" y="256" text-anchor="middle" fill="#9a8f7a" font-size="9.5">No values between steps</text>
+    <text x="290" y="270" text-anchor="middle" fill="#e8e0d0" font-size="9">e.g. 0,1,2 children</text>
+    <!-- Continuous -->
+    <rect x="380" y="218" width="120" height="60" rx="10" fill="#181610" stroke="#c9a96e" stroke-width="1.2"/>
+    <text x="440" y="239" text-anchor="middle" fill="#c9a96e" font-size="12" font-weight="600">Continuous</text>
+    <text x="440" y="256" text-anchor="middle" fill="#9a8f7a" font-size="9.5">Infinite precision</text>
+    <text x="440" y="270" text-anchor="middle" fill="#e8e0d0" font-size="9">e.g. 72.4 kg</text>
+    <!-- Number line illustrations -->
+    <text x="290" y="300" text-anchor="middle" fill="#9a8f7a" font-size="9">0   1   2   3 (jumps)</text>
+    <text x="440" y="300" text-anchor="middle" fill="#9a8f7a" font-size="9">72.0···72.4···73 (smooth)</text>
+    <!-- Hypothetical constructs box -->
+    <rect x="20" y="218" width="175" height="120" rx="10" fill="rgba(201,169,110,0.06)" stroke="#8a6f3e" stroke-width="1" stroke-dasharray="4,3"/>
+    <text x="107" y="240" text-anchor="middle" fill="#c9a96e" font-size="11" font-weight="600">Hypothetical Constructs</text>
+    <text x="107" y="258" text-anchor="middle" fill="#9a8f7a" font-size="9">Not directly observable</text>
+    <text x="107" y="272" text-anchor="middle" fill="#9a8f7a" font-size="9">Inferred from behaviour</text>
+    <text x="107" y="292" text-anchor="middle" fill="#e8e0d0" font-size="9">hunger · motivation</text>
+    <text x="107" y="306" text-anchor="middle" fill="#e8e0d0" font-size="9">happiness · memory</text>
+    <text x="107" y="322" text-anchor="middle" fill="#e8e0d0" font-size="9">depression · anxiety</text>
+  </svg>`
+},
+
+// 4 — IV, DV, Mediator, Moderator
+{
+  chapter: 'Chapter 4 — Variables & Measurement',
+  title: 'IV, DV, Mediator & Moderator',
+  bullets: [
+    'IV (Independent Variable): the presumed cause — what the researcher manipulates.',
+    'DV (Dependent Variable): the presumed effect — what the researcher measures.',
+    'Mediator: explains WHY the IV influences the DV — provides the causal mechanism in the chain.',
+    'Moderator: informs WHEN/FOR WHOM the IV produces its effect — alters the strength or direction of the IV→DV relationship.',
+    'Confounding variable: covaries with the IV, making it impossible to determine which caused the DV change.'
+  ],
+  hook: '"Mediator = the middle link (why). Moderator = the context dial (when/who)."',
+  svg: `<svg viewBox="0 0 520 360" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, sans-serif">
+    <!-- Simple IV→DV -->
+    <text x="260" y="26" text-anchor="middle" fill="#c9a96e" font-size="12" font-weight="600" font-family="Cormorant Garamond, serif">Variable Relationships</text>
+    <!-- IV box -->
+    <rect x="30" y="50" width="130" height="54" rx="10" fill="rgba(201,169,110,0.1)" stroke="#c9a96e" stroke-width="1.5"/>
+    <text x="95" y="72" text-anchor="middle" fill="#c9a96e" font-size="12" font-weight="600">IV</text>
+    <text x="95" y="88" text-anchor="middle" fill="#9a8f7a" font-size="9.5">Independent Variable</text>
+    <text x="95" y="99" text-anchor="middle" fill="#e8e0d0" font-size="8.5">Manipulated / cause</text>
+    <!-- DV box -->
+    <rect x="360" y="50" width="130" height="54" rx="10" fill="rgba(201,169,110,0.1)" stroke="#c9a96e" stroke-width="1.5"/>
+    <text x="425" y="72" text-anchor="middle" fill="#c9a96e" font-size="12" font-weight="600">DV</text>
+    <text x="425" y="88" text-anchor="middle" fill="#9a8f7a" font-size="9.5">Dependent Variable</text>
+    <text x="425" y="99" text-anchor="middle" fill="#e8e0d0" font-size="8.5">Measured / effect</text>
+    <!-- Arrow IV→DV -->
+    <line x1="162" y1="77" x2="358" y2="77" stroke="#8a6f3e" stroke-width="1.5" marker-end="url(#arr)"/>
+    <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#8a6f3e"/></marker>
+    <marker id="arr2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#5a8a5a"/></marker>
+    <marker id="arr3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#c9a96e"/></marker></defs>
+
+    <!-- MEDIATOR section -->
+    <text x="30" y="138" fill="#c9a96e" font-size="11" font-weight="600">MEDIATOR — explains WHY</text>
+    <!-- mediator path -->
+    <rect x="30" y="150" width="110" height="44" rx="8" fill="#252219" stroke="#8a6f3e" stroke-width="1"/>
+    <text x="85" y="168" text-anchor="middle" fill="#e8e0d0" font-size="9.5">Parental</text>
+    <text x="85" y="181" text-anchor="middle" fill="#e8e0d0" font-size="9.5">Depression (IV)</text>
+    <line x1="142" y1="172" x2="178" y2="172" stroke="#8a6f3e" stroke-width="1.2" marker-end="url(#arr)"/>
+    <rect x="180" y="150" width="110" height="44" rx="8" fill="rgba(201,169,110,0.08)" stroke="#c9a96e" stroke-width="1.2"/>
+    <text x="235" y="168" text-anchor="middle" fill="#c9a96e" font-size="9">Neg. appraisals</text>
+    <text x="235" y="181" text-anchor="middle" fill="#9a8f7a" font-size="8.5">(MEDIATOR)</text>
+    <line x1="292" y1="172" x2="328" y2="172" stroke="#8a6f3e" stroke-width="1.2" marker-end="url(#arr)"/>
+    <rect x="330" y="150" width="110" height="44" rx="8" fill="#252219" stroke="#8a6f3e" stroke-width="1"/>
+    <text x="385" y="168" text-anchor="middle" fill="#e8e0d0" font-size="9.5">Child behavior</text>
+    <text x="385" y="181" text-anchor="middle" fill="#e8e0d0" font-size="9.5">(DV)</text>
+    <text x="235" y="208" text-anchor="middle" fill="#9a8f7a" font-size="9">Mediator is the CAUSAL LINK in the chain</text>
+
+    <!-- MODERATOR section -->
+    <text x="30" y="235" fill="#c9a96e" font-size="11" font-weight="600">MODERATOR — determines WHEN / WHO</text>
+    <rect x="30" y="248" width="100" height="44" rx="8" fill="#252219" stroke="#8a6f3e" stroke-width="1"/>
+    <text x="80" y="267" text-anchor="middle" fill="#e8e0d0" font-size="9.5">Phone use</text>
+    <text x="80" y="280" text-anchor="middle" fill="#e8e0d0" font-size="9.5">(IV)</text>
+    <line x1="132" y1="270" x2="178" y2="270" stroke="#8a6f3e" stroke-width="1.2" marker-end="url(#arr)"/>
+    <rect x="180" y="248" width="100" height="44" rx="8" fill="#252219" stroke="#8a6f3e" stroke-width="1"/>
+    <text x="230" y="267" text-anchor="middle" fill="#e8e0d0" font-size="9.5">Accidents</text>
+    <text x="230" y="280" text-anchor="middle" fill="#e8e0d0" font-size="9.5">(DV)</text>
+    <!-- Moderator arrow from top -->
+    <rect x="155" y="308" width="150" height="36" rx="8" fill="rgba(201,169,110,0.1)" stroke="#c9a96e" stroke-width="1.2"/>
+    <text x="230" y="327" text-anchor="middle" fill="#c9a96e" font-size="10">Traffic density (MODERATOR)</text>
+    <line x1="230" y1="308" x2="230" y2="294" stroke="#c9a96e" stroke-width="1.2" stroke-dasharray="3,2" marker-end="url(#arr3)"/>
+    <text x="360" y="262" fill="#9a8f7a" font-size="9">Effect size/direction changes</text>
+    <text x="360" y="276" fill="#9a8f7a" font-size="9">depending on moderator</text>
+    <text x="360" y="290" fill="#9a8f7a" font-size="9">e.g. peak hour vs quiet roads</text>
+  </svg>`
+},
+
+// 5 — Scales of Measurement
+{
+  chapter: 'Chapter 4 — Variables & Measurement',
+  title: 'Scales of Measurement',
+  bullets: [
+    'Nominal: categories only — mutually exclusive, no order, no quantity (e.g., blood type, gender).',
+    'Ordinal: rank order but unequal intervals — we know A > B but not by how much (e.g., race positions).',
+    'Interval: equal intervals between values, but NO true zero — zero is arbitrary (e.g., temperature in °C, IQ).',
+    'Ratio: equal intervals + TRUE zero (zero = absence of attribute) — allows all arithmetic (e.g., height, income, time).',
+    'Psychology controversy: are psychological test scores truly interval or only ordinal?'
+  ],
+  hook: '"NOIR" = Nominal, Ordinal, Interval, Ratio. More info with each step up the ladder.',
+  svg: `<svg viewBox="0 0 520 360" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, sans-serif">
+    <!-- Staircase going up left to right -->
+    <!-- Labels on left -->
+    <text x="260" y="24" text-anchor="middle" fill="#c9a96e" font-size="13" font-weight="600" font-family="Cormorant Garamond, serif">Scales of Measurement — NOIR Ladder</text>
+    <!-- Step 1 Nominal - bottom -->
+    <rect x="30" y="280" width="100" height="60" rx="0" fill="#181610" stroke="#8a6f3e" stroke-width="1.2"/>
+    <text x="80" y="305" text-anchor="middle" fill="#9a8f7a" font-size="11" font-weight="600">Nominal</text>
+    <text x="80" y="320" text-anchor="middle" fill="#e8e0d0" font-size="8.5">Categories only</text>
+    <text x="80" y="332" text-anchor="middle" fill="#9a8f7a" font-size="8">Blood type, gender</text>
+    <!-- Step 2 Ordinal -->
+    <rect x="140" y="220" width="100" height="120" rx="0" fill="#252219" stroke="#8a6f3e" stroke-width="1.2"/>
+    <text x="190" y="246" text-anchor="middle" fill="#9a8f7a" font-size="11" font-weight="600">Ordinal</text>
+    <text x="190" y="262" text-anchor="middle" fill="#e8e0d0" font-size="8.5">Rank order</text>
+    <text x="190" y="276" text-anchor="middle" fill="#9a8f7a" font-size="8">Unequal intervals</text>
+    <text x="190" y="290" text-anchor="middle" fill="#e8e0d0" font-size="8">Race position, ranking</text>
+    <text x="190" y="305" text-anchor="middle" fill="#8a4a4a" font-size="8">✗ No equal steps</text>
+    <!-- Step 3 Interval -->
+    <rect x="250" y="160" width="100" height="180" rx="0" fill="#252219" stroke="#8a6f3e" stroke-width="1.2"/>
+    <text x="300" y="186" text-anchor="middle" fill="#9a8f7a" font-size="11" font-weight="600">Interval</text>
+    <text x="300" y="202" text-anchor="middle" fill="#e8e0d0" font-size="8.5">Equal intervals</text>
+    <text x="300" y="216" text-anchor="middle" fill="#8a4a4a" font-size="8">No true zero</text>
+    <text x="300" y="232" text-anchor="middle" fill="#e8e0d0" font-size="8">°C temp, IQ, test score</text>
+    <text x="300" y="248" text-anchor="middle" fill="#9a8f7a" font-size="8">0°C ≠ no temperature</text>
+    <!-- Step 4 Ratio -->
+    <rect x="360" y="100" width="130" height="240" rx="0" fill="rgba(201,169,110,0.08)" stroke="#c9a96e" stroke-width="1.5"/>
+    <text x="425" y="126" text-anchor="middle" fill="#c9a96e" font-size="12" font-weight="600">Ratio ★</text>
+    <text x="425" y="144" text-anchor="middle" fill="#e8e0d0" font-size="8.5">Equal intervals</text>
+    <text x="425" y="158" text-anchor="middle" fill="#5a8a5a" font-size="8.5">+ True zero point</text>
+    <text x="425" y="174" text-anchor="middle" fill="#e8e0d0" font-size="8">Height, weight, time</text>
+    <text x="425" y="188" text-anchor="middle" fill="#9a8f7a" font-size="8">income, reaction time</text>
+    <text x="425" y="208" text-anchor="middle" fill="#5a8a5a" font-size="8">✓ All arithmetic valid</text>
+    <text x="425" y="220" text-anchor="middle" fill="#5a8a5a" font-size="8">✓ 0 = no attribute</text>
+    <!-- Properties legend -->
+    <text x="30" y="52" fill="#9a8f7a" font-size="9" font-weight="600">PROPERTIES:</text>
+    <rect x="30" y="58" width="80" height="20" rx="4" fill="#252219" stroke="#8a6f3e" stroke-width="0.8"/>
+    <text x="70" y="72" text-anchor="middle" fill="#9a8f7a" font-size="8">Categories</text>
+    <rect x="120" y="58" width="80" height="20" rx="4" fill="#252219" stroke="#8a6f3e" stroke-width="0.8"/>
+    <text x="160" y="72" text-anchor="middle" fill="#9a8f7a" font-size="8">Order</text>
+    <rect x="210" y="58" width="90" height="20" rx="4" fill="#252219" stroke="#8a6f3e" stroke-width="0.8"/>
+    <text x="255" y="72" text-anchor="middle" fill="#9a8f7a" font-size="8">Equal intervals</text>
+    <rect x="310" y="58" width="80" height="20" rx="4" fill="rgba(201,169,110,0.08)" stroke="#c9a96e" stroke-width="0.8"/>
+    <text x="350" y="72" text-anchor="middle" fill="#c9a96e" font-size="8">True zero</text>
+    <!-- Arrow up left side -->
+    <line x1="18" y1="340" x2="18" y2="60" stroke="#8a6f3e" stroke-width="1.2" marker-end="url(#arr)"/>
+    <text x="10" y="200" fill="#9a8f7a" font-size="9" transform="rotate(-90,10,200)">MORE INFORMATION</text>
+  </svg>`
+},
+
+// 6 — Reliability & Validity
+{
+  chapter: 'Chapter 4 — Variables & Measurement',
+  title: 'Measurement: Accuracy, Reliability & Validity',
+  bullets: [
+    'Accuracy: degree to which measurement agrees with a known standard. Systematic error (bias) = consistent deviation.',
+    'Reliability: consistency of a measure. Random error reduces reliability. Three types: test-retest, internal (Cronbach\'s α), interrater.',
+    'Validity: can we draw sound inferences from the scores? A measure can be reliable but NOT valid.',
+    'Construct validity: are we measuring what we claim? Supported by convergent (correlates with similar tests) + discriminant (doesn\'t correlate with unrelated tests) validity.',
+    'Criterion validity: predictive (future outcome) or concurrent (same-time outcome).'
+  ],
+  hook: '"Reliable = consistent dart throws. Valid = hitting the bullseye you aimed at."',
+  svg: `<svg viewBox="0 0 520 360" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, sans-serif">
+    <!-- Dartboard analogy -->
+    <text x="130" y="22" text-anchor="middle" fill="#9a8f7a" font-size="10" font-weight="600">Reliable &amp; Valid</text>
+    <!-- Dartboard 1: Reliable+Valid -->
+    <circle cx="130" cy="70" r="38" fill="none" stroke="#8a6f3e" stroke-width="1"/>
+    <circle cx="130" cy="70" r="24" fill="none" stroke="#8a6f3e" stroke-width="1"/>
+    <circle cx="130" cy="70" r="10" fill="rgba(201,169,110,0.2)" stroke="#c9a96e" stroke-width="1"/>
+    <circle cx="128" cy="68" r="3.5" fill="#c9a96e"/><circle cx="132" cy="72" r="3.5" fill="#c9a96e"/><circle cx="130" cy="65" r="3.5" fill="#c9a96e"/>
+    <text x="130" y="122" text-anchor="middle" fill="#5a8a5a" font-size="9.5">✓ Reliable &amp; Valid</text>
+
+    <text x="270" y="22" text-anchor="middle" fill="#9a8f7a" font-size="10" font-weight="600">Reliable, NOT Valid</text>
+    <!-- Dartboard 2: Reliable+notValid -->
+    <circle cx="270" cy="70" r="38" fill="none" stroke="#8a6f3e" stroke-width="1"/>
+    <circle cx="270" cy="70" r="24" fill="none" stroke="#8a6f3e" stroke-width="1"/>
+    <circle cx="270" cy="70" r="10" fill="rgba(201,169,110,0.2)" stroke="#c9a96e" stroke-width="1"/>
+    <circle cx="248" cy="52" r="3.5" fill="#9a8f7a"/><circle cx="244" cy="56" r="3.5" fill="#9a8f7a"/><circle cx="246" cy="48" r="3.5" fill="#9a8f7a"/>
+    <text x="270" y="122" text-anchor="middle" fill="#8a6f3e" font-size="9.5">Reliable ✓ · Valid ✗</text>
+
+    <text x="410" y="22" text-anchor="middle" fill="#9a8f7a" font-size="10" font-weight="600">Not Reliable/Valid</text>
+    <!-- Dartboard 3: Neither -->
+    <circle cx="410" cy="70" r="38" fill="none" stroke="#8a6f3e" stroke-width="1"/>
+    <circle cx="410" cy="70" r="24" fill="none" stroke="#8a6f3e" stroke-width="1"/>
+    <circle cx="410" cy="70" r="10" fill="rgba(201,169,110,0.2)" stroke="#c9a96e" stroke-width="1"/>
+    <circle cx="392" cy="55" r="3.5" fill="#8a4a4a"/><circle cx="432" cy="88" r="3.5" fill="#8a4a4a"/><circle cx="415" cy="42" r="3.5" fill="#8a4a4a"/>
+    <text x="410" y="122" text-anchor="middle" fill="#8a4a4a" font-size="9.5">✗ Neither</text>
+
+    <!-- Reliability types -->
+    <text x="10" y="148" fill="#c9a96e" font-size="11" font-weight="600">RELIABILITY TYPES</text>
+    <line x1="10" y1="154" x2="510" y2="154" stroke="#8a6f3e" stroke-width="0.8"/>
+    <!-- 3 boxes -->
+    <rect x="10" y="162" width="152" height="80" rx="8" fill="#181610" stroke="#8a6f3e" stroke-width="1"/>
+    <text x="86" y="180" text-anchor="middle" fill="#c9a96e" font-size="10.5" font-weight="600">Test-Retest</text>
+    <text x="86" y="196" text-anchor="middle" fill="#9a8f7a" font-size="8.5">Same measure, same people</text>
+    <text x="86" y="210" text-anchor="middle" fill="#9a8f7a" font-size="8.5">on 2+ occasions</text>
+    <text x="86" y="226" text-anchor="middle" fill="#e8e0d0" font-size="8">Scores should correlate</text>
+
+    <rect x="174" y="162" width="152" height="80" rx="8" fill="#181610" stroke="#8a6f3e" stroke-width="1"/>
+    <text x="250" y="180" text-anchor="middle" fill="#c9a96e" font-size="10.5" font-weight="600">Internal (α)</text>
+    <text x="250" y="196" text-anchor="middle" fill="#9a8f7a" font-size="8.5">Items within test correlate</text>
+    <text x="250" y="210" text-anchor="middle" fill="#9a8f7a" font-size="8.5">Cronbach's alpha</text>
+    <text x="250" y="226" text-anchor="middle" fill="#e8e0d0" font-size="8">Split-half method</text>
+
+    <rect x="338" y="162" width="172" height="80" rx="8" fill="#181610" stroke="#8a6f3e" stroke-width="1"/>
+    <text x="424" y="180" text-anchor="middle" fill="#c9a96e" font-size="10.5" font-weight="600">Interrater</text>
+    <text x="424" y="196" text-anchor="middle" fill="#9a8f7a" font-size="8.5">Independent observers agree</text>
+    <text x="424" y="210" text-anchor="middle" fill="#9a8f7a" font-size="8.5">beyond chance level</text>
+    <text x="424" y="226" text-anchor="middle" fill="#e8e0d0" font-size="8">% agreement metric</text>
+
+    <!-- Validity hierarchy -->
+    <text x="10" y="264" fill="#c9a96e" font-size="11" font-weight="600">VALIDITY HIERARCHY</text>
+    <line x1="10" y1="270" x2="510" y2="270" stroke="#8a6f3e" stroke-width="0.8"/>
+    <rect x="10" y="278" width="100" height="60" rx="7" fill="#181610" stroke="#8a6f3e" stroke-width="1"/>
+    <text x="60" y="297" text-anchor="middle" fill="#9a8f7a" font-size="9.5">Face</text>
+    <text x="60" y="312" text-anchor="middle" fill="#9a8f7a" font-size="8">Looks valid</text>
+    <text x="60" y="326" text-anchor="middle" fill="#8a4a4a" font-size="8">Not scientific</text>
+    <rect x="120" y="278" width="100" height="60" rx="7" fill="#181610" stroke="#8a6f3e" stroke-width="1"/>
+    <text x="170" y="297" text-anchor="middle" fill="#9a8f7a" font-size="9.5">Content</text>
+    <text x="170" y="312" text-anchor="middle" fill="#9a8f7a" font-size="8">Full domain</text>
+    <text x="170" y="326" text-anchor="middle" fill="#9a8f7a" font-size="8">represented</text>
+    <rect x="230" y="278" width="130" height="60" rx="7" fill="rgba(201,169,110,0.08)" stroke="#c9a96e" stroke-width="1.2"/>
+    <text x="295" y="297" text-anchor="middle" fill="#c9a96e" font-size="9.5">Construct ★</text>
+    <text x="295" y="312" text-anchor="middle" fill="#9a8f7a" font-size="8">Convergent + Discriminant</text>
+    <text x="295" y="326" text-anchor="middle" fill="#9a8f7a" font-size="8">Measuring what you claim</text>
+    <rect x="370" y="278" width="140" height="60" rx="7" fill="#181610" stroke="#8a6f3e" stroke-width="1"/>
+    <text x="440" y="297" text-anchor="middle" fill="#9a8f7a" font-size="9.5">Criterion</text>
+    <text x="440" y="312" text-anchor="middle" fill="#9a8f7a" font-size="8">Predictive (future)</text>
+    <text x="440" y="326" text-anchor="middle" fill="#9a8f7a" font-size="8">Concurrent (same time)</text>
+  </svg>`
+},
+
+// 7 — Pearson's r
+{
+  chapter: 'Chapter 5 — Correlation & Causation',
+  title: "Pearson's r & Scatterplots",
+  bullets: [
+    "Pearson's r: measures direction (+/-) and strength of linear relation between two interval/ratio variables. Range: -1.00 to +1.00.",
+    "Coefficient of determination (r²): proportion of variance in Y explained by X. e.g. r = .79 → r² = .62 → 62% of variance explained.",
+    "Cohen's guidelines: |r| .10–.29 = small, .30–.49 = medium, .50–1.00 = large.",
+    "Spearman's rho: use instead of Pearson's r when one or both variables are on an ordinal scale.",
+    "r² tells us statistical explanation — NOT causal explanation. Correlation ≠ causation."
+  ],
+  hook: '"Square r to get the real story: r=.5 only explains 25% of variance, not 50%."',
+  svg: `<svg viewBox="0 0 520 360" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, sans-serif">
+    <!-- Four scatter patterns -->
+    <text x="260" y="22" text-anchor="middle" fill="#c9a96e" font-size="12" font-weight="600" font-family="Cormorant Garamond, serif">Correlation Patterns</text>
+    <!-- Strong positive -->
+    <rect x="18" y="34" width="115" height="120" rx="8" fill="#181610" stroke="#8a6f3e" stroke-width="1"/>
+    <text x="75" y="51" text-anchor="middle" fill="#c9a96e" font-size="9.5" font-weight="600">Strong Positive</text>
+    <text x="75" y="63" text-anchor="middle" fill="#9a8f7a" font-size="8.5">r ≈ +0.90</text>
+    <line x1="28" y1="148" x2="125" y2="68" stroke="#c9a96e" stroke-width="0.8" stroke-dasharray="3,2" opacity="0.5"/>
+    <circle cx="40" cy="142" r="3" fill="#c9a96e" opacity="0.7"/>
+    <circle cx="52" cy="132" r="3" fill="#c9a96e" opacity="0.7"/>
+    <circle cx="65" cy="124" r="3" fill="#c9a96e" opacity="0.7"/>
+    <circle cx="78" cy="113" r="3" fill="#c9a96e" opacity="0.7"/>
+    <circle cx="90" cy="104" r="3" fill="#c9a96e" opacity="0.7"/>
+    <circle cx="103" cy="94" r="3" fill="#c9a96e" opacity="0.7"/>
+    <circle cx="116" cy="83" r="3" fill="#c9a96e" opacity="0.7"/>
+    <!-- Axes -->
+    <line x1="28" y1="148" x2="28" y2="68" stroke="#8a6f3e" stroke-width="0.8"/>
+    <line x1="28" y1="148" x2="125" y2="148" stroke="#8a6f3e" stroke-width="0.8"/>
+
+    <!-- Weak negative -->
+    <rect x="143" y="34" width="115" height="120" rx="8" fill="#181610" stroke="#8a6f3e" stroke-width="1"/>
+    <text x="200" y="51" text-anchor="middle" fill="#c9a96e" font-size="9.5" font-weight="600">Weak Negative</text>
+    <text x="200" y="63" text-anchor="middle" fill="#9a8f7a" font-size="8.5">r ≈ −0.20</text>
+    <line x1="153" y1="74" x2="250" y2="144" stroke="#c9a96e" stroke-width="0.8" stroke-dasharray="3,2" opacity="0.4"/>
+    <circle cx="162" cy="82" r="3" fill="#c9a96e" opacity="0.6"/>
+    <circle cx="175" cy="100" r="3" fill="#c9a96e" opacity="0.6"/>
+    <circle cx="190" cy="88" r="3" fill="#c9a96e" opacity="0.6"/>
+    <circle cx="205" cy="118" r="3" fill="#c9a96e" opacity="0.6"/>
+    <circle cx="218" cy="104" r="3" fill="#c9a96e" opacity="0.6"/>
+    <circle cx="232" cy="130" r="3" fill="#c9a96e" opacity="0.6"/>
+    <line x1="153" y1="148" x2="153" y2="68" stroke="#8a6f3e" stroke-width="0.8"/>
+    <line x1="153" y1="148" x2="250" y2="148" stroke="#8a6f3e" stroke-width="0.8"/>
+
+    <!-- Zero correlation -->
+    <rect x="268" y="34" width="115" height="120" rx="8" fill="#181610" stroke="#8a6f3e" stroke-width="1"/>
+    <text x="325" y="51" text-anchor="middle" fill="#c9a96e" font-size="9.5" font-weight="600">No Correlation</text>
+    <text x="325" y="63" text-anchor="middle" fill="#9a8f7a" font-size="8.5">r ≈ 0</text>
+    <circle cx="285" cy="90" r="3" fill="#c9a96e" opacity="0.6"/>
+    <circle cx="302" cy="130" r="3" fill="#c9a96e" opacity="0.6"/>
+    <circle cx="318" cy="78" r="3" fill="#c9a96e" opacity="0.6"/>
+    <circle cx="335" cy="120" r="3" fill="#c9a96e" opacity="0.6"/>
+    <circle cx="350" cy="95" r="3" fill="#c9a96e" opacity="0.6"/>
+    <circle cx="365" cy="140" r="3" fill="#c9a96e" opacity="0.6"/>
+    <line x1="278" y1="148" x2="278" y2="68" stroke="#8a6f3e" stroke-width="0.8"/>
+    <line x1="278" y1="148" x2="375" y2="148" stroke="#8a6f3e" stroke-width="0.8"/>
+
+    <!-- Perfect positive -->
+    <rect x="393" y="34" width="115" height="120" rx="8" fill="rgba(201,169,110,0.06)" stroke="#c9a96e" stroke-width="1.2"/>
+    <text x="450" y="51" text-anchor="middle" fill="#c9a96e" font-size="9.5" font-weight="600">Perfect Positive</text>
+    <text x="450" y="63" text-anchor="middle" fill="#9a8f7a" font-size="8.5">r = +1.00</text>
+    <line x1="403" y1="148" x2="500" y2="68" stroke="#c9a96e" stroke-width="1.2" opacity="0.8"/>
+    <circle cx="415" cy="140" r="3" fill="#c9a96e"/>
+    <circle cx="432" cy="126" r="3" fill="#c9a96e"/>
+    <circle cx="449" cy="112" r="3" fill="#c9a96e"/>
+    <circle cx="466" cy="98" r="3" fill="#c9a96e"/>
+    <circle cx="483" cy="83" r="3" fill="#c9a96e"/>
+    <line x1="403" y1="148" x2="403" y2="68" stroke="#8a6f3e" stroke-width="0.8"/>
+    <line x1="403" y1="148" x2="500" y2="148" stroke="#8a6f3e" stroke-width="0.8"/>
+
+    <!-- Cohen guidelines bar -->
+    <rect x="18" y="174" width="490" height="40" rx="8" fill="#181610" stroke="#8a6f3e" stroke-width="1"/>
+    <text x="260" y="190" text-anchor="middle" fill="#9a8f7a" font-size="9" font-weight="600">COHEN'S GUIDELINES FOR |r|</text>
+    <rect x="28" y="196" width="120" height="12" rx="4" fill="#252219"/>
+    <rect x="28" y="196" width="120" height="12" rx="4" fill="url(#grad)" opacity="0.6"/>
+    <defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9a8f7a" stop-opacity="0.3"/>
+      <stop offset="30%" stop-color="#8a6f3e" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#c9a96e" stop-opacity="1"/>
+    </linearGradient></defs>
+    <text x="88" y="207" text-anchor="middle" fill="#c9a96e" font-size="8">0.10    0.30    0.50+</text>
+    <text x="235" y="207" fill="#9a8f7a" font-size="8">Small: .10–.29</text>
+    <text x="330" y="207" fill="#9a8f7a" font-size="8">Medium: .30–.49</text>
+    <text x="430" y="207" fill="#9a8f7a" font-size="8">Large: ≥ .50</text>
+
+    <!-- r² explanation -->
+    <rect x="18" y="224" width="490" height="118" rx="10" fill="#181610" stroke="#8a6f3e" stroke-width="1"/>
+    <text x="260" y="244" text-anchor="middle" fill="#c9a96e" font-size="12" font-weight="600">Coefficient of Determination (r²)</text>
+    <text x="260" y="262" text-anchor="middle" fill="#9a8f7a" font-size="9.5">Proportion of variance in Y explained by variance in X</text>
+    <!-- Bar visual r=.79 -->
+    <text x="80" y="284" text-anchor="middle" fill="#e8e0d0" font-size="9">r = .79</text>
+    <rect x="110" y="276" width="200" height="16" rx="4" fill="#252219" stroke="#8a6f3e" stroke-width="0.8"/>
+    <rect x="110" y="276" width="124" height="16" rx="4" fill="#c9a96e" opacity="0.7"/>
+    <text x="320" y="288" fill="#c9a96e" font-size="9">r² = .62 → 62% explained</text>
+    <!-- Bar r=.50 -->
+    <text x="80" y="308" text-anchor="middle" fill="#e8e0d0" font-size="9">r = .50</text>
+    <rect x="110" y="300" width="200" height="16" rx="4" fill="#252219" stroke="#8a6f3e" stroke-width="0.8"/>
+    <rect x="110" y="300" width="50" height="16" rx="4" fill="#c9a96e" opacity="0.5"/>
+    <text x="320" y="312" fill="#c9a96e" font-size="9">r² = .25 → only 25% explained!</text>
+    <text x="260" y="334" text-anchor="middle" fill="#8a4a4a" font-size="9">⚠ r does NOT directly = percentage related</text>
+  </svg>`
+},
+
+// 8 — Causal Ambiguity
+{
+  chapter: 'Chapter 5 — Correlation & Causation',
+  title: 'Causal Ambiguity: Bidirectionality & Third-Variable',
+  bullets: [
+    'Bidirectionality problem: we don\'t know if X → Y or Y → X (or both). Correlation alone cannot resolve this.',
+    'Third-variable problem: a lurking variable Z causes both X and Y to rise together — creating a spurious correlation.',
+    'Spurious correlation: X and Y appear related, but there is NO real causal link — Z drives both.',
+    'Partial correlation: compute r(X,Y) while statistically controlling for Z — tests whether X–Y correlation survives.',
+    'Path analysis & structural equation modelling: advanced tools to test hypothetical causal chains.'
+  ],
+  hook: '"Correlation is the clue. Causation needs the full investigation."',
+  svg: `<svg viewBox="0 0 520 360" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, sans-serif">
+    <defs>
+      <marker id="b1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#c9a96e"/></marker>
+      <marker id="b2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#8a4a4a"/></marker>
+      <marker id="b3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#8a6f3e"/></marker>
+    </defs>
+
+    <!-- Bidirectionality -->
+    <text x="130" y="24" text-anchor="middle" fill="#c9a96e" font-size="12" font-weight="600" font-family="Cormorant Garamond, serif">Bidirectionality Problem</text>
+    <rect x="20" y="36" width="80" height="40" rx="8" fill="#252219" stroke="#8a6f3e" stroke-width="1.2"/>
+    <text x="60" y="52" text-anchor="middle" fill="#e8e0d0" font-size="10" font-weight="600">X</text>
+    <text x="60" y="66" text-anchor="middle" fill="#9a8f7a" font-size="8.5">Depression</text>
+    <rect x="160" y="36" width="80" height="40" rx="8" fill="#252219" stroke="#8a6f3e" stroke-width="1.2"/>
+    <text x="200" y="52" text-anchor="middle" fill="#e8e0d0" font-size="10" font-weight="600">Y</text>
+    <text x="200" y="66" text-anchor="middle" fill="#9a8f7a" font-size="8.5">Social isolation</text>
+    <!-- Double-headed arrow -->
+    <line x1="102" y1="56" x2="158" y2="56" stroke="#c9a96e" stroke-width="1.5" marker-end="url(#b1)"/>
+    <line x1="158" y1="62" x2="102" y2="62" stroke="#c9a96e" stroke-width="1.5" marker-end="url(#b1)"/>
+    <text x="130" y="90" text-anchor="middle" fill="#9a8f7a" font-size="8.5">X→Y or Y→X? We can't tell!</text>
+    <text x="130" y="103" text-anchor="middle" fill="#8a4a4a" font-size="8">Solution: Prospective longitudinal design</text>
+
+    <!-- Third variable -->
+    <text x="390" y="24" text-anchor="middle" fill="#c9a96e" font-size="12" font-weight="600" font-family="Cormorant Garamond, serif">Third-Variable Problem</text>
+    <!-- Z at top -->
+    <rect x="350" y="36" width="80" height="40" rx="8" fill="rgba(201,169,110,0.12)" stroke="#c9a96e" stroke-width="1.5"/>
+    <text x="390" y="54" text-anchor="middle" fill="#c9a96e" font-size="11" font-weight="600">Z</text>
+    <text x="390" y="68" text-anchor="middle" fill="#9a8f7a" font-size="8.5">True cause (e.g. SES)</text>
+    <!-- X and Y below -->
+    <rect x="300" y="120" width="72" height="36" rx="8" fill="#252219" stroke="#8a6f3e" stroke-width="1"/>
+    <text x="336" y="138" text-anchor="middle" fill="#e8e0d0" font-size="9.5">X</text>
+    <text x="336" y="151" text-anchor="middle" fill="#9a8f7a" font-size="8">TV watching</text>
+    <rect x="408" y="120" width="72" height="36" rx="8" fill="#252219" stroke="#8a6f3e" stroke-width="1"/>
+    <text x="444" y="138" text-anchor="middle" fill="#e8e0d0" font-size="9.5">Y</text>
+    <text x="444" y="151" text-anchor="middle" fill="#9a8f7a" font-size="8">Crime risk</text>
+    <!-- Arrows from Z to X and Y -->
+    <line x1="375" y1="76" x2="345" y2="118" stroke="#c9a96e" stroke-width="1.3" marker-end="url(#b1)"/>
+    <line x1="405" y1="76" x2="437" y2="118" stroke="#c9a96e" stroke-width="1.3" marker-end="url(#b1)"/>
+    <!-- Spurious X-Y arrow (dashed red) -->
+    <line x1="374" y1="138" x2="406" y2="138" stroke="#8a4a4a" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#b2)"/>
+    <text x="390" y="170" text-anchor="middle" fill="#8a4a4a" font-size="8.5">Spurious correlation!</text>
+    <text x="390" y="184" text-anchor="middle" fill="#9a8f7a" font-size="8">No real causal link X→Y</text>
+
+    <!-- Solution panel -->
+    <rect x="18" y="116" width="270" height="228" rx="10" fill="#181610" stroke="#8a6f3e" stroke-width="1"/>
+    <text x="153" y="136" text-anchor="middle" fill="#c9a96e" font-size="11" font-weight="600">Reducing Causal Ambiguity</text>
+    <line x1="28" y1="142" x2="278" y2="142" stroke="#8a6f3e" stroke-width="0.8"/>
+    <!-- Statistical -->
+    <text x="153" y="160" text-anchor="middle" fill="#9a8f7a" font-size="10" font-weight="600">A. Statistical Approaches</text>
+    <text x="40" y="178" fill="#e8e0d0" font-size="9">• Partial correlation: control for Z</text>
+    <text x="40" y="193" fill="#e8e0d0" font-size="9">• Path analysis / SEM</text>
+    <text x="40" y="208" fill="#e8e0d0" font-size="9">• Measure Z, adjust in analysis</text>
+    <line x1="28" y1="218" x2="278" y2="218" stroke="#8a6f3e" stroke-width="0.6" stroke-dasharray="3,2"/>
+    <!-- Design -->
+    <text x="153" y="236" text-anchor="middle" fill="#9a8f7a" font-size="10" font-weight="600">B. Research Design</text>
+    <text x="40" y="254" fill="#e8e0d0" font-size="9">• Cross-sectional (one-shot)</text>
+    <text x="40" y="269" fill="#e8e0d0" font-size="9">• Prospective longitudinal</text>
+    <text x="40" y="284" fill="#9a8f7a" font-size="8.5">  → fixes bidirectionality problem</text>
+    <text x="40" y="300" fill="#e8e0d0" font-size="9">• Cross-lagged panel: X1, Y1 → X2, Y2</text>
+    <text x="40" y="315" fill="#9a8f7a" font-size="8.5">  → addresses both problems</text>
+    <text x="40" y="330" fill="#5a8a5a" font-size="8.5">  ✓ Best correlational approach</text>
+  </svg>`
+},
+
+// 9 — Research Designs
+{
+  chapter: 'Chapter 5 — Correlation & Causation',
+  title: 'Research Designs for Causal Inference',
+  bullets: [
+    'Cross-sectional: one moment in time — fast, cheap, but cannot address bidirectionality.',
+    'Prospective longitudinal: measure X first, Y later — fixes bidirectionality but NOT third-variable problem.',
+    'Cross-lagged panel: measure X & Y at Time 1, then again at Time 2 — addresses both problems (gold standard for correlational work).',
+    'Partial correlation isolates X–Y relation after statistically removing Z\'s influence.',
+    'Experiments (random assignment + manipulation) remain the only design that can definitively establish causation.'
+  ],
+  hook: '"Snapshot (cross-sectional) < Film (longitudinal) < Full investigation (experiment)."',
+  svg: `<svg viewBox="0 0 520 360" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, sans-serif">
+    <defs>
+      <marker id="ca" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#c9a96e"/></marker>
+    </defs>
+    <text x="260" y="22" text-anchor="middle" fill="#c9a96e" font-size="12" font-weight="600" font-family="Cormorant Garamond, serif">Research Design Comparison</text>
+    <!-- Timeline base -->
+    <line x1="30" y1="260" x2="490" y2="260" stroke="#8a6f3e" stroke-width="1.5"/>
+    <text x="100" y="275" text-anchor="middle" fill="#9a8f7a" font-size="9">Time 1</text>
+    <text x="290" y="275" text-anchor="middle" fill="#9a8f7a" font-size="9">Time 2</text>
+    <text x="460" y="275" text-anchor="middle" fill="#9a8f7a" font-size="9">Time 3</text>
+    <circle cx="100" cy="260" r="5" fill="#c9a96e"/>
+    <circle cx="290" cy="260" r="5" fill="#c9a96e"/>
+    <circle cx="460" cy="260" r="5" fill="#c9a96e"/>
+    <!-- Cross-sectional (one snapshot) -->
+    <rect x="30" y="40" width="130" height="70" rx="10" fill="#181610" stroke="#8a6f3e" stroke-width="1.2"/>
+    <text x="95" y="60" text-anchor="middle" fill="#c9a96e" font-size="11" font-weight="600">Cross-Sectional</text>
+    <text x="95" y="76" text-anchor="middle" fill="#e8e0d0" font-size="9">One moment, all variables</text>
+    <text x="95" y="90" text-anchor="middle" fill="#8a4a4a" font-size="8.5">✗ Bidirectionality problem</text>
+    <text x="95" y="104" text-anchor="middle" fill="#8a4a4a" font-size="8.5">✗ Third-variable problem</text>
+    <line x1="95" y1="112" x2="100" y2="254" stroke="#8a6f3e" stroke-width="1" stroke-dasharray="3,2"/>
+    <!-- Prospective -->
+    <rect x="175" y="40" width="155" height="70" rx="10" fill="#252219" stroke="#8a6f3e" stroke-width="1.2"/>
+    <text x="252" y="60" text-anchor="middle" fill="#c9a96e" font-size="11" font-weight="600">Prospective Longitudinal</text>
+    <text x="252" y="76" text-anchor="middle" fill="#e8e0d0" font-size="9">X at T1 → Y at T2</text>
+    <text x="252" y="90" text-anchor="middle" fill="#5a8a5a" font-size="8.5">✓ Fixes bidirectionality</text>
+    <text x="252" y="104" text-anchor="middle" fill="#8a4a4a" font-size="8.5">✗ Still has third-variable problem</text>
+    <line x1="220" y1="112" x2="100" y2="254" stroke="#8a6f3e" stroke-width="1" stroke-dasharray="3,2"/>
+    <line x1="285" y1="112" x2="290" y2="254" stroke="#8a6f3e" stroke-width="1" stroke-dasharray="3,2"/>
+    <!-- Cross-lagged -->
+    <rect x="345" y="40" width="160" height="86" rx="10" fill="rgba(201,169,110,0.08)" stroke="#c9a96e" stroke-width="1.5"/>
+    <text x="425" y="60" text-anchor="middle" fill="#c9a96e" font-size="11" font-weight="600">Cross-Lagged Panel ★</text>
+    <text x="425" y="76" text-anchor="middle" fill="#e8e0d0" font-size="9">X₁, Y₁ at T1 → X₂, Y₂ at T2</text>
+    <text x="425" y="90" text-anchor="middle" fill="#5a8a5a" font-size="8.5">✓ Fixes bidirectionality</text>
+    <text x="425" y="104" text-anchor="middle" fill="#5a8a5a" font-size="8.5">✓ Can probe third-variable</text>
+    <text x="425" y="118" text-anchor="middle" fill="#5a8a5a" font-size="8.5">✓ Best correlational design</text>
+    <line x1="395" y1="128" x2="290" y2="254" stroke="#c9a96e" stroke-width="1" stroke-dasharray="3,2"/>
+    <line x1="455" y1="128" x2="460" y2="254" stroke="#c9a96e" stroke-width="1" stroke-dasharray="3,2"/>
+
+    <!-- Cross-lagged diagram at bottom -->
+    <circle cx="100" cy="310" r="20" fill="#252219" stroke="#8a6f3e" stroke-width="1"/>
+    <text x="100" y="307" text-anchor="middle" fill="#c9a96e" font-size="9.5" font-weight="600">X₁</text>
+    <text x="100" y="320" text-anchor="middle" fill="#9a8f7a" font-size="8">T1</text>
+    <circle cx="100" cy="345" r="20" fill="#252219" stroke="#8a6f3e" stroke-width="1"/>
+    <text x="100" y="342" text-anchor="middle" fill="#c9a96e" font-size="9.5" font-weight="600">Y₁</text>
+    <text x="100" y="355" text-anchor="middle" fill="#9a8f7a" font-size="8">T1</text>
+    <circle cx="290" cy="310" r="20" fill="#252219" stroke="#c9a96e" stroke-width="1.2"/>
+    <text x="290" y="307" text-anchor="middle" fill="#c9a96e" font-size="9.5" font-weight="600">X₂</text>
+    <text x="290" y="320" text-anchor="middle" fill="#9a8f7a" font-size="8">T2</text>
+    <circle cx="290" cy="345" r="20" fill="#252219" stroke="#c9a96e" stroke-width="1.2"/>
+    <text x="290" y="342" text-anchor="middle" fill="#c9a96e" font-size="9.5" font-weight="600">Y₂</text>
+    <text x="290" y="355" text-anchor="middle" fill="#9a8f7a" font-size="8">T2</text>
+    <!-- Arrows -->
+    <line x1="120" y1="310" x2="268" y2="310" stroke="#c9a96e" stroke-width="1.2" marker-end="url(#ca)"/>
+    <line x1="120" y1="345" x2="268" y2="345" stroke="#c9a96e" stroke-width="1.2" marker-end="url(#ca)"/>
+    <line x1="120" y1="316" x2="268" y2="339" stroke="#8a6f3e" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#ca)"/>
+    <line x1="120" y1="339" x2="268" y2="316" stroke="#8a6f3e" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#ca)"/>
+    <text x="195" y="295" text-anchor="middle" fill="#9a8f7a" font-size="8.5">Cross-lagged correlations</text>
+  </svg>`
+},
+
+// 10 — Between-Subjects
+{
+  chapter: 'Chapter 8 — Experimental Design',
+  title: 'Between-Subjects Experimental Designs',
+  bullets: [
+    'Between-subjects: different participants in each condition. Uses random assignment to equate groups at the start.',
+    'Independent-groups (random-groups): participants randomly assigned to conditions — gold standard for between-subjects.',
+    'Block randomization: run all conditions in rounds with randomly determined order within each round.',
+    'Matched-groups: match participants on a key variable, then randomly assign members of each matched set.',
+    'Natural-groups: groups formed from a pre-existing subject variable (e.g., sex). Warning: resembles correlational research — third-variable problem applies.'
+  ],
+  hook: '"Random assignment ≠ random sampling. Assignment = who goes where. Sampling = who joins the study."',
+  svg: `<svg viewBox="0 0 520 360" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, sans-serif">
+    <defs><marker id="bsa" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#8a6f3e"/></marker></defs>
+    <text x="260" y="22" text-anchor="middle" fill="#c9a96e" font-size="12" font-weight="600" font-family="Cormorant Garamond, serif">Between-Subjects Design Types</text>
+
+    <!-- Sample pool -->
+    <rect x="190" y="32" width="140" height="40" rx="8" fill="rgba(201,169,110,0.1)" stroke="#c9a96e" stroke-width="1.2"/>
+    <text x="260" y="52" text-anchor="middle" fill="#c9a96e" font-size="11" font-weight="600">Participant Pool</text>
+    <text x="260" y="64" text-anchor="middle" fill="#9a8f7a" font-size="8.5">n = all recruited participants</text>
+
+    <!-- Arrows down to 4 designs -->
+    <line x1="215" y1="72" x2="80" y2="106" stroke="#8a6f3e" stroke-width="1" stroke-dasharray="2,2" marker-end="url(#bsa)"/>
+    <line x1="240" y1="72" x2="210" y2="106" stroke="#8a6f3e" stroke-width="1" stroke-dasharray="2,2" marker-end="url(#bsa)"/>
+    <line x1="280" y1="72" x2="310" y2="106" stroke="#8a6f3e" stroke-width="1" stroke-dasharray="2,2" marker-end="url(#bsa)"/>
+    <line x1="305" y1="72" x2="440" y2="106" stroke="#8a6f3e" stroke-width="1" stroke-dasharray="2,2" marker-end="url(#bsa)"/>
+
+    <!-- 1 Independent groups -->
+    <rect x="14" y="108" width="118" height="110" rx="9" fill="#181610" stroke="#5a8a5a" stroke-width="1.2"/>
+    <text x="73" y="126" text-anchor="middle" fill="#5a8a5a" font-size="10" font-weight="600">Independent Groups</text>
+    <text x="73" y="142" text-anchor="middle" fill="#9a8f7a" font-size="8.5">Fully random</text>
+    <text x="73" y="156" text-anchor="middle" fill="#9a8f7a" font-size="8.5">assignment</text>
+    <text x="73" y="172" text-anchor="middle" fill="#e8e0d0" font-size="8">Each person has equal</text>
+    <text x="73" y="184" text-anchor="middle" fill="#e8e0d0" font-size="8">probability of any condition</text>
+    <text x="73" y="200" text-anchor="middle" fill="#5a8a5a" font-size="8.5">★ Most common</text>
+
+    <!-- 2 Block randomization -->
+    <rect x="144" y="108" width="118" height="110" rx="9" fill="#181610" stroke="#8a6f3e" stroke-width="1.2"/>
+    <text x="203" y="126" text-anchor="middle" fill="#c9a96e" font-size="10" font-weight="600">Block Randomization</text>
+    <text x="203" y="142" text-anchor="middle" fill="#9a8f7a" font-size="8.5">All conditions = 1 block</text>
+    <text x="203" y="156" text-anchor="middle" fill="#9a8f7a" font-size="8.5">Random order each round</text>
+    <text x="203" y="172" text-anchor="middle" fill="#e8e0d0" font-size="8">Ensures equal n</text>
+    <text x="203" y="184" text-anchor="middle" fill="#e8e0d0" font-size="8">in each condition</text>
+    <text x="203" y="200" text-anchor="middle" fill="#9a8f7a" font-size="8.5">Controls group size</text>
+
+    <!-- 3 Matched groups -->
+    <rect x="274" y="108" width="118" height="110" rx="9" fill="#181610" stroke="#8a6f3e" stroke-width="1.2"/>
+    <text x="333" y="126" text-anchor="middle" fill="#c9a96e" font-size="10" font-weight="600">Matched Groups</text>
+    <text x="333" y="142" text-anchor="middle" fill="#9a8f7a" font-size="8.5">Match on key variable</text>
+    <text x="333" y="156" text-anchor="middle" fill="#9a8f7a" font-size="8.5">(e.g. IQ, age)</text>
+    <text x="333" y="172" text-anchor="middle" fill="#e8e0d0" font-size="8">Random assign within</text>
+    <text x="333" y="184" text-anchor="middle" fill="#e8e0d0" font-size="8">each matched set</text>
+    <text x="333" y="200" text-anchor="middle" fill="#9a8f7a" font-size="8.5">Reduces noise from IV</text>
+
+    <!-- 4 Natural groups -->
+    <rect x="404" y="108" width="100" height="110" rx="9" fill="#181610" stroke="#8a4a4a" stroke-width="1.2"/>
+    <text x="454" y="126" text-anchor="middle" fill="#8a4a4a" font-size="10" font-weight="600">Natural Groups</text>
+    <text x="454" y="142" text-anchor="middle" fill="#9a8f7a" font-size="8.5">Pre-existing subject</text>
+    <text x="454" y="156" text-anchor="middle" fill="#9a8f7a" font-size="8.5">variable (e.g. sex)</text>
+    <text x="454" y="172" text-anchor="middle" fill="#e8e0d0" font-size="8">No manipulation</text>
+    <text x="454" y="186" text-anchor="middle" fill="#8a4a4a" font-size="8">⚠ 3rd-var problem</text>
+    <text x="454" y="200" text-anchor="middle" fill="#8a4a4a" font-size="8.5">Quasi-experimental</text>
+
+    <!-- Random assignment vs sampling comparison -->
+    <rect x="14" y="236" width="240" height="108" rx="10" fill="rgba(90,138,90,0.08)" stroke="#5a8a5a" stroke-width="1"/>
+    <text x="134" y="256" text-anchor="middle" fill="#5a8a5a" font-size="11" font-weight="600">Random ASSIGNMENT</text>
+    <text x="134" y="272" text-anchor="middle" fill="#9a8f7a" font-size="9">Who goes into which CONDITION</text>
+    <text x="134" y="288" text-anchor="middle" fill="#e8e0d0" font-size="9">Goal: equivalent groups at outset</text>
+    <text x="134" y="304" text-anchor="middle" fill="#9a8f7a" font-size="8.5">Happens AFTER recruitment</text>
+    <text x="134" y="320" text-anchor="middle" fill="#5a8a5a" font-size="8.5">Controls for confounds ✓</text>
+
+    <rect x="266" y="236" width="240" height="108" rx="10" fill="rgba(138,111,62,0.08)" stroke="#8a6f3e" stroke-width="1"/>
+    <text x="386" y="256" text-anchor="middle" fill="#c9a96e" font-size="11" font-weight="600">Random SAMPLING</text>
+    <text x="386" y="272" text-anchor="middle" fill="#9a8f7a" font-size="9">Who gets SELECTED to participate</text>
+    <text x="386" y="288" text-anchor="middle" fill="#e8e0d0" font-size="9">Goal: representative sample</text>
+    <text x="386" y="304" text-anchor="middle" fill="#9a8f7a" font-size="8.5">Happens BEFORE study</text>
+    <text x="386" y="320" text-anchor="middle" fill="#c9a96e" font-size="8.5">Enables generalization ✓</text>
+  </svg>`
+},
+
+// 11 — Within-Subjects
+{
+  chapter: 'Chapter 8 — Experimental Design',
+  title: 'Within-Subjects Designs & Counterbalancing',
+  bullets: [
+    'Within-subjects: same participants in ALL conditions. More statistical power, fewer participants needed.',
+    'Key problem: order effects (practice, fatigue, carryover, sensitization) — condition order may affect responses.',
+    'Counterbalancing balances order effects across conditions — does NOT eliminate them, just distributes them evenly.',
+    'Complete counterbalancing (all possible orders): with n conditions, uses n! orders. Most rigorous, but requires many participants.',
+    'Latin Square: n × n matrix — each condition appears once per position and once before/after every other condition. Efficient shortcut.'
+  ],
+  hook: '"PFCS" = Practice, Fatigue, Carryover, Sensitization — the four order effect demons in within-subjects designs."',
+  svg: `<svg viewBox="0 0 520 360" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, sans-serif">
+    <text x="260" y="22" text-anchor="middle" fill="#c9a96e" font-size="12" font-weight="600" font-family="Cormorant Garamond, serif">Within-Subjects: Order Effects &amp; Solutions</text>
+
+    <!-- Order effects -->
+    <rect x="14" y="34" width="240" height="130" rx="10" fill="#181610" stroke="#8a4a4a" stroke-width="1.2"/>
+    <text x="134" y="54" text-anchor="middle" fill="#8a4a4a" font-size="11" font-weight="600">⚠ Order Effects</text>
+    <text x="28" y="72" fill="#c9a96e" font-size="9.5">Practice</text><text x="100" y="72" fill="#9a8f7a" font-size="8.5">Better performance with experience</text>
+    <text x="28" y="90" fill="#c9a96e" font-size="9.5">Fatigue</text><text x="100" y="90" fill="#9a8f7a" font-size="8.5">Performance declines over time</text>
+    <text x="28" y="108" fill="#c9a96e" font-size="9.5">Carryover</text><text x="100" y="108" fill="#9a8f7a" font-size="8.5">Responses shaped by prior condition</text>
+    <text x="28" y="126" fill="#c9a96e" font-size="9.5">Sensitization</text><text x="100" y="126" fill="#9a8f7a" font-size="8.5">Awareness of IV grows over conditions</text>
+    <text x="134" y="154" text-anchor="middle" fill="#9a8f7a" font-size="8.5">→ Solution: Counterbalancing</text>
+
+    <!-- Counterbalancing types -->
+    <rect x="266" y="34" width="240" height="130" rx="10" fill="rgba(201,169,110,0.06)" stroke="#c9a96e" stroke-width="1.2"/>
+    <text x="386" y="54" text-anchor="middle" fill="#c9a96e" font-size="11" font-weight="600">Counterbalancing Methods</text>
+    <text x="280" y="72" fill="#c9a96e" font-size="9.5">Complete:</text><text x="338" y="72" fill="#9a8f7a" font-size="8.5">All n! orders · Most rigorous</text>
+    <text x="280" y="90" fill="#c9a96e" font-size="9.5">Latin Square:</text><text x="358" y="90" fill="#9a8f7a" font-size="8.5">n×n matrix · Efficient</text>
+    <text x="280" y="108" fill="#c9a96e" font-size="9.5">Random-selected:</text><text x="378" y="108" fill="#9a8f7a" font-size="8.5">Subset of possible orders</text>
+    <text x="280" y="126" fill="#c9a96e" font-size="9.5">Block random:</text><text x="358" y="126" fill="#9a8f7a" font-size="8.5">Each block = all conditions</text>
+    <text x="280" y="144" fill="#c9a96e" font-size="9.5">ABBA:</text><text x="318" y="144" fill="#9a8f7a" font-size="8.5">A→B→B→A reverse order</text>
+
+    <!-- Latin Square visual -->
+    <text x="260" y="186" text-anchor="middle" fill="#9a8f7a" font-size="10" font-weight="600">WILLIAMS LATIN SQUARE (4 conditions)</text>
+    <!-- Grid -->
+    <rect x="60" y="196" width="400" height="155" rx="8" fill="#181610" stroke="#8a6f3e" stroke-width="1"/>
+    <!-- Headers -->
+    <text x="90" y="212" text-anchor="middle" fill="#9a8f7a" font-size="8.5">Order →</text>
+    <text x="167" y="212" text-anchor="middle" fill="#c9a96e" font-size="9" font-weight="600">Position 1</text>
+    <text x="243" y="212" text-anchor="middle" fill="#c9a96e" font-size="9" font-weight="600">Position 2</text>
+    <text x="319" y="212" text-anchor="middle" fill="#c9a96e" font-size="9" font-weight="600">Position 3</text>
+    <text x="415" y="212" text-anchor="middle" fill="#c9a96e" font-size="9" font-weight="600">Position 4</text>
+    <line x1="70" y1="218" x2="450" y2="218" stroke="#8a6f3e" stroke-width="0.6"/>
+    <!-- Row 1 -->
+    <text x="90" y="236" text-anchor="middle" fill="#9a8f7a" font-size="8.5">Participant 1</text>
+    <text x="167" y="236" text-anchor="middle" fill="#e8e0d0" font-size="10" font-weight="600">A</text>
+    <text x="243" y="236" text-anchor="middle" fill="#e8e0d0" font-size="10" font-weight="600">B</text>
+    <text x="319" y="236" text-anchor="middle" fill="#e8e0d0" font-size="10" font-weight="600">D</text>
+    <text x="415" y="236" text-anchor="middle" fill="#e8e0d0" font-size="10" font-weight="600">C</text>
+    <!-- Row 2 -->
+    <text x="90" y="258" text-anchor="middle" fill="#9a8f7a" font-size="8.5">Participant 2</text>
+    <text x="167" y="258" text-anchor="middle" fill="#e8e0d0" font-size="10" font-weight="600">B</text>
+    <text x="243" y="258" text-anchor="middle" fill="#e8e0d0" font-size="10" font-weight="600">C</text>
+    <text x="319" y="258" text-anchor="middle" fill="#e8e0d0" font-size="10" font-weight="600">A</text>
+    <text x="415" y="258" text-anchor="middle" fill="#e8e0d0" font-size="10" font-weight="600">D</text>
+    <!-- Row 3 -->
+    <text x="90" y="280" text-anchor="middle" fill="#9a8f7a" font-size="8.5">Participant 3</text>
+    <text x="167" y="280" text-anchor="middle" fill="#e8e0d0" font-size="10" font-weight="600">C</text>
+    <text x="243" y="280" text-anchor="middle" fill="#e8e0d0" font-size="10" font-weight="600">D</text>
+    <text x="319" y="280" text-anchor="middle" fill="#e8e0d0" font-size="10" font-weight="600">B</text>
+    <text x="415" y="280" text-anchor="middle" fill="#e8e0d0" font-size="10" font-weight="600">A</text>
+    <!-- Row 4 -->
+    <text x="90" y="302" text-anchor="middle" fill="#9a8f7a" font-size="8.5">Participant 4</text>
+    <text x="167" y="302" text-anchor="middle" fill="#e8e0d0" font-size="10" font-weight="600">D</text>
+    <text x="243" y="302" text-anchor="middle" fill="#e8e0d0" font-size="10" font-weight="600">A</text>
+    <text x="319" y="302" text-anchor="middle" fill="#e8e0d0" font-size="10" font-weight="600">C</text>
+    <text x="415" y="302" text-anchor="middle" fill="#e8e0d0" font-size="10" font-weight="600">B</text>
+    <text x="260" y="338" text-anchor="middle" fill="#9a8f7a" font-size="8.5">Each condition appears once per position · 4 orders instead of 4! = 24</text>
+  </svg>`
+},
+
+// 12 — ANOVA & t-test
+{
+  chapter: 'Chapter 8 — Experimental Design',
+  title: 'Statistical Analysis: t-test, ANOVA & Post-hoc',
+  bullets: [
+    't-test: compares means of exactly TWO conditions — is the mean difference statistically significant?',
+    'ANOVA (Analysis of Variance): used for three or more conditions — is the overall pattern of means significant?',
+    'p < .05 = statistically significant — less than 5% probability that results are due to chance alone.',
+    'Post-hoc tests: only run AFTER a significant ANOVA — compare specific pairs of condition means.',
+    'Single-factor multilevel design: one IV with 3+ levels requires ANOVA first, then post-hoc comparisons.'
+  ],
+  hook: '"2 conditions → t-test. 3+ conditions → ANOVA first, then post-hoc if significant."',
+  svg: `<svg viewBox="0 0 520 360" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, sans-serif">
+    <defs><marker id="sa" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#c9a96e"/></marker></defs>
+    <text x="260" y="22" text-anchor="middle" fill="#c9a96e" font-size="12" font-weight="600" font-family="Cormorant Garamond, serif">Decision Tree: Analysing Experiment Results</text>
+
+    <!-- Decision node: how many conditions -->
+    <rect x="180" y="34" width="160" height="44" rx="10" fill="rgba(201,169,110,0.1)" stroke="#c9a96e" stroke-width="1.5"/>
+    <text x="260" y="54" text-anchor="middle" fill="#c9a96e" font-size="11" font-weight="600">How many conditions?</text>
+    <text x="260" y="68" text-anchor="middle" fill="#9a8f7a" font-size="9">in single-factor design</text>
+
+    <!-- 2 conditions path -->
+    <line x1="210" y1="78" x2="130" y2="112" stroke="#8a6f3e" stroke-width="1.2" marker-end="url(#sa)"/>
+    <text x="155" y="100" fill="#9a8f7a" font-size="8.5">2 conditions</text>
+
+    <!-- 3+ conditions path -->
+    <line x1="310" y1="78" x2="390" y2="112" stroke="#8a6f3e" stroke-width="1.2" marker-end="url(#sa)"/>
+    <text x="335" y="100" fill="#9a8f7a" font-size="8.5">3+ conditions</text>
+
+    <!-- t-test box -->
+    <rect x="40" y="114" width="160" height="80" rx="10" fill="#181610" stroke="#5a8a5a" stroke-width="1.5"/>
+    <text x="120" y="134" text-anchor="middle" fill="#5a8a5a" font-size="13" font-weight="600">t-test</text>
+    <text x="120" y="152" text-anchor="middle" fill="#e8e0d0" font-size="9.5">Compares 2 group means</text>
+    <text x="120" y="167" text-anchor="middle" fill="#9a8f7a" font-size="9">Is mean difference</text>
+    <text x="120" y="180" text-anchor="middle" fill="#9a8f7a" font-size="9">due to chance?</text>
+
+    <!-- ANOVA box -->
+    <rect x="320" y="114" width="160" height="80" rx="10" fill="#181610" stroke="#c9a96e" stroke-width="1.5"/>
+    <text x="400" y="134" text-anchor="middle" fill="#c9a96e" font-size="13" font-weight="600">ANOVA</text>
+    <text x="400" y="152" text-anchor="middle" fill="#e8e0d0" font-size="9.5">Overall F-ratio significant?</text>
+    <text x="400" y="167" text-anchor="middle" fill="#9a8f7a" font-size="9">Pattern of all means</text>
+    <text x="400" y="180" text-anchor="middle" fill="#9a8f7a" font-size="9">simultaneously</text>
+
+    <!-- p<.05 node -->
+    <line x1="120" y1="196" x2="120" y2="218" stroke="#8a6f3e" stroke-width="1.2" marker-end="url(#sa)"/>
+    <line x1="400" y1="196" x2="400" y2="218" stroke="#8a6f3e" stroke-width="1.2" marker-end="url(#sa)"/>
+    <!-- Decision diamond ANOVA -->
+    <polygon points="400,220 440,242 400,264 360,242" fill="#252219" stroke="#c9a96e" stroke-width="1.2"/>
+    <text x="400" y="238" text-anchor="middle" fill="#c9a96e" font-size="9">p &lt; .05?</text>
+    <text x="400" y="250" text-anchor="middle" fill="#9a8f7a" font-size="8">Significant?</text>
+    <!-- Yes → post-hoc -->
+    <line x1="400" y1="264" x2="400" y2="288" stroke="#5a8a5a" stroke-width="1.2" marker-end="url(#sa)"/>
+    <text x="415" y="280" fill="#5a8a5a" font-size="8.5">Yes ✓</text>
+    <rect x="320" y="290" width="160" height="54" rx="8" fill="rgba(90,138,90,0.1)" stroke="#5a8a5a" stroke-width="1.2"/>
+    <text x="400" y="313" text-anchor="middle" fill="#5a8a5a" font-size="11" font-weight="600">Post-hoc Tests</text>
+    <text x="400" y="329" text-anchor="middle" fill="#9a8f7a" font-size="8.5">Compare specific pairs</text>
+    <text x="400" y="341" text-anchor="middle" fill="#9a8f7a" font-size="8.5">of condition means</text>
+    <!-- No → stop -->
+    <line x1="440" y1="242" x2="490" y2="242" stroke="#8a4a4a" stroke-width="1.2" marker-end="url(#sa)"/>
+    <text x="467" y="236" fill="#8a4a4a" font-size="8.5">No</text>
+    <rect x="455" y="252" width="60" height="30" rx="6" fill="#181610" stroke="#8a4a4a" stroke-width="1"/>
+    <text x="485" y="272" text-anchor="middle" fill="#8a4a4a" font-size="9">STOP</text>
+
+    <!-- p<.05 explanation -->
+    <rect x="14" y="220" width="270" height="124" rx="10" fill="#181610" stroke="#8a6f3e" stroke-width="1"/>
+    <text x="149" y="240" text-anchor="middle" fill="#c9a96e" font-size="11" font-weight="600">Statistical Significance</text>
+    <text x="149" y="258" text-anchor="middle" fill="#e8e0d0" font-size="9.5">p &lt; .05 → statistically significant</text>
+    <text x="149" y="274" text-anchor="middle" fill="#9a8f7a" font-size="9">&lt; 5% probability results are due to chance</text>
+    <text x="149" y="292" text-anchor="middle" fill="#e8e0d0" font-size="9">t-test or ANOVA both valid for 2 conditions</text>
+    <text x="149" y="308" text-anchor="middle" fill="#9a8f7a" font-size="9">3+ conditions: ANOVA → post-hoc</text>
+    <text x="149" y="326" text-anchor="middle" fill="#8a4a4a" font-size="8.5">⚠ Never skip to post-hoc without ANOVA first</text>
+    <text x="149" y="340" text-anchor="middle" fill="#9a8f7a" font-size="8.5">Post-hoc = "after looking" comparisons</text>
+  </svg>`
+}
+];
+
+// ══════════════════════════════════════════════════════
+//  FLASHCARDS
+// ══════════════════════════════════════════════════════
+const flashcards = [
+  {ch:'Ch 1', q:'What is the tenacity method of forming beliefs?', a:'Believing something simply because we have always believed it. Limitation: refuses contrary evidence, reducing accuracy.'},
+  {ch:'Ch 1', q:'What distinguishes systematic empiricism from ordinary empiricism?', a:'Systematic empiricism = many trials, controlled conditions, careful analysis, replication. Ordinary empiricism = a few personal observations without systematic control.'},
+  {ch:'Ch 1', q:'What are the three conditions required for causal inference?', a:'1. Covariation (X & Y change together). 2. Temporal order (X before Y). 3. No plausible alternative explanations.'},
+  {ch:'Ch 1', q:'What is confirmation bias?', a:'The tendency to selectively gather or interpret information that supports our existing views, ignoring disconfirming evidence.'},
+  {ch:'Ch 1', q:'What is falsifiability and why does science require it?', a:'A claim is falsifiable if we can envision empirical evidence that would prove it false. Science requires it so claims can be tested and potentially disproved.'},
+  {ch:'Ch 1', q:'How does skepticism differ from cynicism?', a:'Skepticism = open-minded, seeks evidence before accepting claims. Cynicism = dismisses claims outright regardless of evidence.'},
+  {ch:'Ch 1', q:'What are the four goals of science in order?', a:'1. Describe. 2. Predict. 3. Explain (via hypotheses & theories). 4. Control (influence variables and settings).'},
+  {ch:'Ch 1', q:'What is the difference between a hypothesis and a theory?', a:'Hypothesis = tentative, testable proposition about variables. Theory = broader, formal set of statements consistent with evidence explaining how/why variables relate.'},
+  {ch:'Ch 4', q:'What is the difference between a categorical and a quantitative variable?', a:'Categorical = properties classified into types/kinds (e.g., gender). Quantitative = numeric, differ in amount (e.g., score, height).'},
+  {ch:'Ch 4', q:'What is the difference between discrete and continuous variables?', a:'Discrete = no intermediate values between adjacent points (e.g., 0,1,2 children). Continuous = intermediate values always possible (e.g., weight 72.4 kg).'},
+  {ch:'Ch 4', q:'What is a mediator variable?', a:'A variable that provides the causal mechanism (link) between IV and DV. Explains WHY the IV influences the DV.'},
+  {ch:'Ch 4', q:'What is a moderator variable?', a:'A variable that changes the strength or direction of the IV→DV relationship. Tells us WHEN and FOR WHOM the IV produces an effect.'},
+  {ch:'Ch 4', q:'What are the four scales of measurement in order of information conveyed?', a:'Nominal (categories only) → Ordinal (rank order, unequal intervals) → Interval (equal intervals, no true zero) → Ratio (equal intervals + true zero).'},
+  {ch:'Ch 4', q:'Why can\'t you say 40°C is "twice as hot" as 20°C?', a:'Temperature in °C is an interval scale — there is no true zero (0°C does not mean absence of heat). Ratio statements require a true zero.'},
+  {ch:'Ch 4', q:'What is Cronbach\'s alpha?', a:'A statistic measuring internal reliability — it reflects how strongly the individual items within a test correlate with each other on average.'},
+  {ch:'Ch 4', q:'Distinguish convergent from discriminant validity.', a:'Convergent = scores correlate with other measures of the same construct (high). Discriminant = scores do NOT strongly correlate with unrelated constructs (low).'},
+  {ch:'Ch 4', q:'What is the difference between predictive and concurrent criterion validity?', a:'Predictive = measure at T1 predicts a criterion at a later time. Concurrent = measure and criterion are assessed at the same time.'},
+  {ch:'Ch 4', q:'What is a confounding variable?', a:'A variable that covaries with the IV, making it impossible to determine which one caused the change in the DV. Provides an alternative explanation.'},
+  {ch:'Ch 5', q:'What does Pearson\'s r measure?', a:'The direction and strength of the linear relationship between two interval/ratio variables. Ranges from -1.00 to +1.00.'},
+  {ch:'Ch 5', q:'What is the coefficient of determination (r²)?', a:'The proportion of variance in Y explained by variance in X. E.g., r = .79 → r² = .62 → 62% of variance in Y is explained.'},
+  {ch:'Ch 5', q:'When is Spearman\'s rho used instead of Pearson\'s r?', a:"When one or both variables are measured on an ordinal scale. Spearman's rho measures the relation between ranks."},
+  {ch:'Ch 5', q:'What is the bidirectionality problem?', a:"Ambiguity about whether X caused Y or Y caused X (or both influence each other). Correlational data alone can't resolve this."},
+  {ch:'Ch 5', q:'What is a spurious correlation?', a:'An apparent X–Y relationship where a third variable Z is actually causing both X and Y to rise, with no genuine causal link between X and Y.'},
+  {ch:'Ch 5', q:'What is a partial correlation?', a:'Correlation between X and Y after statistically controlling for their shared association with a third variable Z. Tests whether X–Y relation survives removing Z.'},
+  {ch:'Ch 5', q:"What research design can fix the bidirectionality problem but NOT the third-variable problem?", a:"Prospective longitudinal design — X measured at T1, Y at T2. Establishes temporal order, but third variables can still affect both."},
+  {ch:'Ch 5', q:'What does Cohen say about r = .30?', a:'r = .30 represents a medium-sized association (medium: .30–.49). But these are guidelines, not absolute rules.'},
+  {ch:'Ch 8', q:'What are the three criteria for experimental control?', a:'1. Manipulate the IV. 2. Measure the DV at the right time. 3. Regulate the research environment (control extraneous variables).'},
+  {ch:'Ch 8', q:'What is the difference between an extraneous variable and a confounding variable?', a:'Extraneous = any uncontrolled factor that COULD affect results. Confounding = an extraneous factor that DOES covary with the IV, threatening causal conclusions.'},
+  {ch:'Ch 8', q:'What is counterbalancing and what does it achieve?', a:"Varying the order of conditions across participants so no single condition has an advantage. It distributes order effects evenly — it doesn't eliminate them."},
+  {ch:'Ch 8', q:'What is complete counterbalancing?', a:'Using every possible sequence of conditions (n! orders), with equal numbers of participants assigned to each order. Most rigorous but requires many participants.'},
+  {ch:'Ch 8', q:'How does a Latin Square reduce participants compared to complete counterbalancing?', a:"A Latin Square uses only n orders (instead of n!) while ensuring each condition appears equally often in each position and before/after every other condition."},
+  {ch:'Ch 8', q:'What are the advantages of a within-subjects design?', a:'1. Fewer participants needed. 2. Creates equivalent groups (same people in all conditions). 3. More statistical power. 4. Only way to answer certain questions.'},
+  {ch:'Ch 8', q:'What is the main disadvantage of a within-subjects design?', a:'Order effects (practice, fatigue, carryover, sensitization) — participants change across conditions, potentially confounding results.'},
+  {ch:'Ch 8', q:'Distinguish random assignment from random sampling.', a:'Random assignment = who goes into which condition (done AFTER recruitment, goal = equivalent groups). Random sampling = who is selected to participate (goal = representative sample).'},
+  {ch:'Ch 8', q:'When is ANOVA used instead of a t-test?', a:'ANOVA is used when a single-factor design has 3 or more conditions. It tests whether the overall pattern of means is statistically significant.'},
+  {ch:'Ch 8', q:'What are post-hoc tests and when are they run?', a:'Tests that compare specific pairs of condition means, run only AFTER a significant ANOVA result. They are "post-hoc" because they follow the overall significance test.'}
+];
+
+// ══════════════════════════════════════════════════════
+//  MCQ
+// ══════════════════════════════════════════════════════
+const mcqs = [
+  {ch:'Ch 1', q:'Which method of forming beliefs is MOST resistant to disconfirming evidence?', opts:['Authority','Reason','Tenacity','Science'], ans:2, exp:'Tenacity = believing something because we always have. It actively resists contrary evidence. Authority can at least be contested; Science and Reason are open to revision.'},
+  {ch:'Ch 1', q:'A researcher conducts multiple controlled trials, analyzes results, and replicates the study. This best illustrates:', opts:['Tenacity','Empiricism','Systematic empiricism','Anecdotal evidence'], ans:2, exp:'Systematic empiricism = multiple trials + controlled conditions + analysis + replication. Simple empiricism lacks the systematic component. Tenacity and anecdotal evidence are unsystematic.'},
+  {ch:'Ch 1', q:'Which three conditions must ALL be satisfied to conclude X caused Y?', opts:['Covariation, temporal order, absence of alternative explanations','Covariation, falsifiability, operational definitions','Temporal order, peer review, replication','Empiricism, falsifiability, skepticism'], ans:0, exp:'Causal inference requires: (1) Covariation — X&Y change together; (2) Temporal order — X before Y; (3) No plausible alternative explanations. Missing any one prevents causal conclusions.'},
+  {ch:'Ch 1', q:'How does skepticism differ from cynicism?', opts:['Skepticism dismisses claims outright; cynicism seeks evidence','Skepticism is open-minded and evidence-seeking; cynicism dismisses claims without openness','Skepticism relies on authority; cynicism uses reason','Skepticism requires falsifiability; cynicism uses tenacity'], ans:1, exp:'Skepticism = open-minded "show me the evidence" — willing to accept with good evidence. Cynicism = dismisses regardless of evidence. Science requires skepticism, not cynicism.'},
+  {ch:'Ch 4', q:'A mediator variable provides a causal LINK between IV and DV. What does a moderator variable do?', opts:['Explains why the IV affects the DV','Measures the DV more precisely','Alters the strength or direction of the IV→DV relationship','Introduces systematic error into the measurement'], ans:2, exp:'Moderator = WHEN and FOR WHOM. It changes the strength or direction of the IV→DV effect (e.g., traffic density moderates the effect of phone use on accidents). Mediator = WHY.'},
+  {ch:'Ch 4', q:'Which scale of measurement has a true zero point, allowing ratio statements (e.g., "twice as much")?', opts:['Nominal','Ordinal','Interval','Ratio'], ans:3, exp:'Ratio scale has both equal intervals AND a true zero (zero = absence of attribute). This is the only scale supporting statements like "twice as long." IQ is interval (no true zero), ranking is ordinal.'},
+  {ch:'Ch 4', q:'A researcher claims high construct validity for an anxiety measure. Which evidence BEST supports this?', opts:['High face validity, low discriminant validity','High convergent validity, high discriminant validity, consistent test-retest reliability','High criterion validity, high systematic error, high interrater reliability','High content validity and low random error only'], ans:1, exp:'Construct validity = measuring what you claim to measure. Supported by: convergent validity (correlates with other anxiety measures) + discriminant validity (does NOT correlate with unrelated constructs) + reliability.'},
+  {ch:'Ch 4', q:'What is the key difference between systematic error and random error?', opts:['Systematic error affects only categorical variables','Systematic error occurs consistently with every measurement; random error is due to chance fluctuations','Random error causes bias; systematic error fluctuates unpredictably','Systematic error reduces validity; random error has no effect on validity'], ans:1, exp:'Systematic error (bias) = consistent, directional deviation from the true value. Random error = unpredictable fluctuations around the true value. Systematic error undermines accuracy; random error undermines reliability.'},
+  {ch:'Ch 5', q:'r = .60 between two variables. What does r² = .36 tell us?', opts:['36 participants were excluded','60% of variance in Y is explained by X','36% of variance in Y is statistically accounted for by X','The correlation is statistically significant at p < .05'], ans:2, exp:'r² = coefficient of determination. r² = .36 means 36% of variance in Y is explained by variance in X. Note: r = .60 does NOT mean 60% — you must square it. This is a common exam trap.'},
+  {ch:'Ch 5', q:'Which situation calls for Spearman\'s rho rather than Pearson\'s r?', opts:['Both variables are measured on a ratio scale','Both X and Y are normally distributed','X is measured on an ordinal scale','X and Y have a perfect linear relationship'], ans:2, exp:"Spearman's rho is used when one or both variables are ordinal. Pearson's r assumes interval or ratio measurement. Ordinal data only provides rank order — equal intervals cannot be assumed."},
+  {ch:'Ch 5', q:'Which research design can reduce bidirectionality but NOT the third-variable problem?', opts:['Cross-sectional design','Prospective longitudinal design','Cross-lagged panel design','Path analysis'], ans:1, exp:'Prospective longitudinal: X measured at T1, Y at T2. Establishes temporal order (X before Y) → addresses bidirectionality. But Z could still cause both X and Y → third-variable problem remains. Cross-lagged panel addresses both.'},
+  {ch:'Ch 8', q:'What is the PRIMARY purpose of random assignment in a between-subjects experiment?', opts:['To select a representative sample from the population','To balance extraneous subject variables across conditions','To eliminate order effects from repeated exposure','To ensure the hypothesis remains hidden from participants'], ans:1, exp:"Random assignment distributes individual differences across conditions in an unbiased way, making groups equivalent at the start of the experiment. It addresses confounds from participant characteristics. Random sampling is for representativeness — that's different."},
+  {ch:'Ch 8', q:'A Latin Square requires fewer participants than complete counterbalancing because:', opts:['It uses only 2 orders for any number of conditions','It uses n orders instead of n! orders while still counterbalancing positions','It eliminates order effects entirely','It assigns each participant to only one condition'], ans:1, exp:'Complete counterbalancing uses n! orders (e.g., 4 conditions = 24 orders). A Latin Square uses only n orders (4 conditions = 4 orders) while ensuring each condition appears equally in each position and before/after every other condition.'},
+  {ch:'Ch 8', q:'In which scenario is a within-subjects design PREFERRED over between-subjects?', opts:['When carryover effects are highly likely','When studying irreversible treatments','When there are very few participants available','When different people must experience each condition'], ans:2, exp:"Within-subjects is preferred when participant numbers are limited (each person serves as their own control, reducing the number needed). If carryover effects are severe, or treatments are irreversible, between-subjects is safer."},
+  {ch:'Ch 8', q:'When should post-hoc tests be run after ANOVA?', opts:['Before running ANOVA to determine which pairs to focus on','Regardless of ANOVA outcome to be thorough','Only if the overall ANOVA result is statistically significant','Only if none of the conditions differ significantly'], ans:2, exp:"Post-hoc tests are run AFTER a significant ANOVA (p < .05) to determine which specific pairs of condition means differ. If ANOVA is not significant, the analysis stops — running post-hoc tests without significant ANOVA inflates Type I error."}
+];
+
+// ══════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════
+let currentLesson = 0;
+let mcqAnswered = [];
+let mcqScore = 0;
+let currentFCFilter = 'all';
+let fcShuffled = [...Array(flashcards.length).keys()];
+
+// ══════════════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════════════
+function showPanel(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (id === 'lessons') renderLesson(currentLesson);
+  if (id === 'flashcards') renderFlashcards();
+  if (id === 'mcq') renderMCQ();
+}
+
+function goLesson(idx) {
+  currentLesson = idx;
+  showPanel('lessons');
+  document.querySelectorAll('.nav-item')[1].classList.add('active');
+  document.querySelectorAll('.nav-item')[0].classList.remove('active');
+}
+
+function filterChapter(ch) {
+  document.querySelectorAll('.ch-badge').forEach(b => b.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+}
+
+// ══════════════════════════════════════════════════════
+//  LESSONS
+// ══════════════════════════════════════════════════════
+function renderLesson(idx) {
+  const l = lessons[idx];
+  document.getElementById('lesson-title-header').textContent = `Lesson ${idx + 1} of ${lessons.length}`;
+  document.getElementById('lesson-chapter').textContent = l.chapter;
+  document.getElementById('lesson-title').textContent = l.title;
+  const ul = document.getElementById('lesson-bullets');
+  ul.innerHTML = l.bullets.map(b => `<li>${b}</li>`).join('');
+  document.getElementById('lesson-hook').textContent = l.hook;
+  document.getElementById('lesson-diagram').innerHTML = l.svg;
+  document.getElementById('lesson-progress-text').textContent = `${idx + 1} / ${lessons.length}`;
+  const dots = document.getElementById('progress-dots');
+  dots.innerHTML = lessons.map((_, i) =>
+    `<div class="progress-dot ${i === idx ? 'active' : i < idx ? 'done' : ''}"></div>`
+  ).join('');
+}
+
+function nextLesson() {
+  if (currentLesson < lessons.length - 1) { currentLesson++; renderLesson(currentLesson); }
+}
+function prevLesson() {
+  if (currentLesson > 0) { currentLesson--; renderLesson(currentLesson); }
+}
+
+// ══════════════════════════════════════════════════════
+//  FLASHCARDS
+// ══════════════════════════════════════════════════════
+function renderFlashcards() {
+  const grid = document.getElementById('fc-grid');
+  const toShow = fcShuffled.map(i => flashcards[i]).filter(c =>
+    currentFCFilter === 'all' || c.ch === currentFCFilter
+  );
+  grid.innerHTML = toShow.map((c, i) => `
+    <div class="fc-card" onclick="this.classList.toggle('flipped')" id="fc-${i}">
+      <div class="fc-inner">
+        <div class="fc-front">
+          <div class="fc-chapter">${c.ch}</div>
+          <div class="fc-q">${c.q}</div>
+          <div class="fc-flip-hint">tap to reveal →</div>
+        </div>
+        <div class="fc-back">
+          <div class="fc-chapter">${c.ch} — Answer</div>
+          <div class="fc-a">${c.a}</div>
+          <div class="fc-flip-hint">← tap to hide</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterFC(ch, btn) {
+  currentFCFilter = ch;
+  document.querySelectorAll('.fc-filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderFlashcards();
+}
+
+function shuffleCards() {
+  fcShuffled = fcShuffled.sort(() => Math.random() - 0.5);
+  renderFlashcards();
+}
+
+function resetCards() {
+  fcShuffled = [...Array(flashcards.length).keys()];
+  document.querySelectorAll('.fc-card').forEach(c => c.classList.remove('flipped'));
+  renderFlashcards();
+}
+
+// ══════════════════════════════════════════════════════
+//  MCQ
+// ══════════════════════════════════════════════════════
+function renderMCQ() {
+  const container = document.getElementById('mcq-container');
+  container.innerHTML = mcqs.map((q, qi) => `
+    <div class="mcq-question" id="mcq-q-${qi}">
+      <div class="mcq-q-num">Question ${qi+1} of ${mcqs.length} · ${q.ch}</div>
+      <div class="mcq-q-text">${q.q}</div>
+      <div class="mcq-options">
+        ${q.opts.map((opt, oi) => `
+          <div class="mcq-option" id="mcq-opt-${qi}-${oi}" onclick="answerMCQ(${qi}, ${oi})">
+            <span class="opt-letter">${['A','B','C','D'][oi]}.</span>
+            <span>${opt}</span>
+          </div>
+        `).join('')}
+      </div>
+      <div class="mcq-explanation" id="mcq-exp-${qi}"><strong>Explanation:</strong> ${q.exp}</div>
+    </div>
+  `).join('');
+  updateMCQProgress();
+}
+
+function answerMCQ(qi, oi) {
+  if (mcqAnswered[qi] !== undefined) return;
+  mcqAnswered[qi] = oi;
+  const q = mcqs[qi];
+  const opts = document.querySelectorAll(`[id^="mcq-opt-${qi}-"]`);
+  opts.forEach((opt, i) => {
+    opt.classList.add('disabled');
+    if (i === q.ans) opt.classList.add('correct');
+    else if (i === oi && oi !== q.ans) opt.classList.add('wrong');
+  });
+  document.getElementById(`mcq-exp-${qi}`).classList.add('show');
+  if (oi === q.ans) mcqScore++;
+  updateMCQProgress();
+  if (mcqAnswered.filter(a => a !== undefined).length === mcqs.length) showScore();
+}
+
+function updateMCQProgress() {
+  const done = mcqAnswered.filter(a => a !== undefined).length;
+  document.getElementById('mcq-fill').style.width = (done / mcqs.length * 100) + '%';
+}
+
+function showScore() {
+  const sc = document.getElementById('mcq-score');
+  sc.classList.add('show');
+  document.getElementById('score-val').textContent = `${mcqScore} / ${mcqs.length}`;
+  document.getElementById('score-pct').textContent = Math.round(mcqScore / mcqs.length * 100) + '%';
+}
+
+function resetMCQ() {
+  mcqAnswered = [];
+  mcqScore = 0;
+  document.getElementById('mcq-score').classList.remove('show');
+  renderMCQ();
+}
+
+// ══════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════
+renderLesson(0);
+renderFlashcards();
+renderMCQ();
+</script>
+</body>
+</html>
